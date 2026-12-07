@@ -27,20 +27,39 @@ function auth(body) {
   return { user, ...u };
 }
 
-async function pipeline(commands) {
-  const { url, token } = credentials();
-  if (!url || !token) throw err('Base de données non configurée', 503);
-  const base = `revision:${process.env.VERCEL_ENV || 'dev'}:`;
-  const cmds = commands.map(([c, key, ...rest]) => [c, base + key, ...rest.map(String)]);
-  const res = await fetch(url.trim().replace(/\/$/, '') + '/pipeline', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify(cmds),
-    signal: AbortSignal.timeout(8000),
+// Plusieurs bases peuvent être liées au projet (une ancienne supprimée, une nouvelle) : on essaie chaque paire
+// URL + jeton trouvée dans l'environnement et on garde la première qui répond.
+let WORKING = null;
+function candidates() {
+  const out = [];
+  for (const [k, v] of Object.entries(process.env)) {
+    const m = k.match(/^(.*?)(KV_REST_API_URL|REDIS_REST_URL)$/);
+    if (!m || !v || !v.trim().startsWith('https://')) continue;
+    const t = process.env[m[1] + m[2].replace('URL', 'TOKEN')];
+    if (t) out.push({ url: v.trim(), token: t.trim(), name: k });
+  }
+  const c = credentials();
+  if (c.url && c.token && !out.some((o) => o.url === c.url)) out.push({ url: c.url, token: c.token, name: 'relay' });
+  return out;
+}
+async function send(cred, cmds) {
+  const res = await fetch(cred.url.replace(/\/$/, '') + '/pipeline', {
+    method: 'POST', headers: { Authorization: `Bearer ${cred.token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(cmds), signal: AbortSignal.timeout(8000),
   });
   const data = await res.json().catch(() => null);
   if (!res.ok || !Array.isArray(data) || data.some((d) => d.error)) throw err('Base de données indisponible', 502);
   return data.map((d) => d.result);
+}
+async function pipeline(commands) {
+  const list = candidates();
+  if (!list.length) throw err('Base de données non configurée', 503);
+  const base = `revision:${process.env.VERCEL_ENV || 'dev'}:`;
+  const cmds = commands.map(([c, key, ...rest]) => [c, base + key, ...rest.map(String)]);
+  if (WORKING) { try { return await send(WORKING, cmds); } catch (e) { WORKING = null; } }
+  let last;
+  for (const c of list) { try { const r = await send(c, cmds); WORKING = c; return r; } catch (e) { last = e; } }
+  throw last;
 }
 
 function json(res, obj) {
@@ -54,12 +73,12 @@ export default async function handler(req, res) {
   try {
     if (req.method === 'GET') {
       // Diagnostic sans données personnelles : la base répond-elle, et combien d'événements par élève ?
-      const { url, token } = credentials();
-      const out = { configured: !!(url && token), env: process.env.VERCEL_ENV || 'dev', vars: Object.keys(process.env).filter((k) => /REDIS|KV_/.test(k)) };
+      const list = candidates();
+      const out = { configured: list.length > 0, candidates: list.map((c) => c.name), env: process.env.VERCEL_ENV || 'dev', vars: Object.keys(process.env).filter((k) => /REDIS|KV_/.test(k)) };
       try { const r = await pipeline(STUDENTS.flatMap((u) => [['LLEN', eventsKey(u)], ['EXISTS', `progress:${u}`]]));
-        out.storage = 'ok'; out.students = Object.fromEntries(STUDENTS.map((u, i) => [u, { events: r[2 * i], progressSaved: !!r[2 * i + 1] }])); }
+        out.storage = 'ok'; out.using = WORKING && WORKING.name; out.students = Object.fromEntries(STUDENTS.map((u, i) => [u, { events: r[2 * i], progressSaved: !!r[2 * i + 1] }])); }
       catch (e) { out.storage = 'error: ' + e.message; out.cause = e.cause ? String(e.cause.code || e.cause.message || e.cause) : null;
-        try { out.host = new URL(url).hostname.replace(/^[^.]+/, '***'); } catch (x) { out.host = 'URL illisible'; } }
+      }
       return json(res, out);
     }
     if (req.method !== 'POST') throw err('POST attendu', 405);
