@@ -147,6 +147,30 @@ h1{font:700 2rem var(--display);margin:0;text-wrap:balance}
 .tbl tr:last-child td{border-bottom:0}
 .pill{display:inline-block;border-radius:999px;padding:1px 8px;font-weight:800;font-size:.78rem}
 .pill.g{background:var(--good-bg);color:var(--good-text)}.pill.b{background:var(--bad-bg);color:var(--bad-text)}.pill.m{background:var(--line);color:var(--muted)}
+.numq{font:600 2.6rem var(--display);text-align:center;display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}
+.ansbox{display:inline-grid;place-items:center;min-width:84px;height:64px;padding:0 10px;border:3px solid var(--primary);border-radius:14px;background:var(--primary-tint);color:var(--primary)}
+.dots{display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap;font:600 1.6rem var(--display);color:var(--muted)}
+.grp{display:flex;flex-wrap:wrap;gap:6px;max-width:132px;justify-content:center;padding:8px;border:2px dashed var(--line-deep);border-radius:12px}
+.dot{width:18px;height:18px;border-radius:50%;background:var(--primary)}.dot.y{background:var(--gold)}
+.opts.two{grid-template-columns:1fr 1fr}
+.opt.big{justify-content:center;font:600 1.8rem var(--display);padding:14px}
+.kp{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%;max-width:420px;margin:0 auto}
+.kk{font:700 1.5rem var(--display);height:56px;border-radius:12px;border:2px solid var(--line);border-bottom-width:4px;background:var(--surface);color:var(--ink);cursor:pointer}
+.kk.del{grid-column:span 5;font:800 .9rem var(--body);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);height:46px}
+.colw{display:grid;grid-template-columns:repeat(var(--n),56px);justify-content:center;gap:6px 6px;font:600 2.3rem var(--display)}
+.cc{height:56px;display:grid;place-items:center}
+.cc.op{color:var(--muted)}
+.cbox{width:54px;height:60px;border:3px solid var(--line-deep);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;padding:0}
+.cbox.f{border-color:var(--primary);background:var(--primary-tint);color:var(--primary)}
+.cbox.carry{width:36px;height:36px;font-size:1.2rem;justify-self:center;align-self:end;border-style:dashed;color:var(--bad-text)}
+.cc.cr{height:40px}
+.rule{grid-column:1/-1;height:4px;background:var(--ink);border-radius:2px}
+.steps{text-align:left;margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-weight:700;max-width:420px}
+.tabl{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;font:600 1.25rem var(--display);font-variant-numeric:tabular-nums}
+.titlerow{display:flex;align-items:center;gap:10px}.titlerow h2{flex:1}
+.stu{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.stu button{font:800 .9rem var(--body);border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer}
+.stu button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.pbar i{transition:none}.shake{animation:none}}
 </style>
 
@@ -202,6 +226,18 @@ const COURSES=[
 "Mots du voyage":[["adventure (holiday)","(vacances) aventure"],["airport","aéroport"],["boarding pass","carte d'embarquement"],["bus station","gare routière"],["gate","porte (d'embarquement)"],["information","informations"],["leaflet","dépliant"],["one way","aller simple"],["platform","quai"],["return (n)","aller-retour"],["station","gare, station"],["ticket","billet"],["timetable","horaire"],["tourist information centre","office de tourisme"],["trip","voyage"],["Underground","métro"]],
 "Phrases utiles":[["Are you doing anything special?","Tu fais quelque chose de particulier ?"],["Can you give me some information about …?","Est-ce que vous pouvez me donner des renseignements sur … ?"],["How do I get there?","Comment fait-on pour y aller ?"],["How long does it take?","Ça prend combien de temps ?"],["How much does it cost?","Ça coûte combien ?"],["I'm really looking forward to meeting you.","J'ai hâte de te rencontrer."],["Which platform does the train leave from?","Le train part de quel quai ?"]],
 "Everyday English":[["Could I borrow …?","Est-ce que je peux t'emprunter … ?"],["Could you help me?","Tu pourrais m'aider ?"],["I'm in a hurry.","Je suis pressé."],["I'm sorry.","Je suis désolé."],["I've got a problem (with my car).","J'ai un problème (de voiture)."],["Of course.","Bien sûr."],["Sure.","D'accord."],["Would you mind helping me?","Est-ce que ça vous ennuierait de m'aider ?"]]}}
+]},
+{id:"math",name:"Maths",tag:"MA",adj:"",voice:"fr-FR",type:"math",ok:["Bravo !","Super !","Parfait !","Bien joué !","Génial !"],units:[
+ {id:"m-add",title:"Additions en colonnes",steps:[
+  {name:"Additionner",sub:"Petits nombres, avec des points pour compter",lessons:[{id:"a1",label:"Jusqu'à 10",gen:"add1",n:10,intro:"add1"},{id:"a2",label:"Jusqu'à 20",gen:"add2",n:10,intro:"add2"}]},
+  {name:"En colonnes",sub:"On commence toujours à droite, par les unités",lessons:[{id:"c1",label:"Sans retenue",gen:"col",d:2,r:false,n:8,intro:"col"},{id:"c2",label:"Avec retenue",gen:"col",d:2,r:true,n:8,intro:"colr"}]},
+  {name:"Plus grands nombres",sub:"Trois chiffres : unités, dizaines, centaines",lessons:[{id:"c3",label:"Sans retenue",gen:"col",d:3,r:false,n:8},{id:"c4",label:"Avec retenue",gen:"col",d:3,r:true,n:8}]}]},
+ {id:"m-mul",title:"Multiplications jusqu'à 10",steps:[
+  {name:"C'est quoi « × » ?",sub:"3 × 4, c'est 3 fois 4",lessons:[{id:"m0",label:"Découvrir",gen:"mul0",n:8,intro:"mul"}]},
+  {name:"Tables faciles",sub:"Les tables de 2, 5 et 10",lessons:[2,5,10].map(k=>({id:"t"+k,label:"Table de "+k,gen:"tab",k,n:10,intro:"tab"}))},
+  {name:"Tables moyennes",sub:"Les tables de 3 et 4",lessons:[3,4].map(k=>({id:"t"+k,label:"Table de "+k,gen:"tab",k,n:10,intro:"tab"}))},
+  {name:"Tables difficiles",sub:"Les tables de 6, 7, 8 et 9",lessons:[6,7,8,9].map(k=>({id:"t"+k,label:"Table de "+k,gen:"tab",k,n:10,intro:"tab"}))},
+  {name:"Mélange",sub:"Toutes les tables ensemble",lessons:[{id:"mx",label:"Tout mélangé",gen:"mix",n:12}]}]}
 ]}];
 /* ============ MOTEUR ============ */
 let C=null,U=null,DATA={},CATS=[],ITEMS=[],KNOWN=new Set(),UNITS=[],LESSONS=[];
@@ -251,7 +287,8 @@ function tone(ok){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.
 const canSpeak="speechSynthesis" in window;
 function speak(t){if(!canSpeak||!S.sound)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=C.voice;u.rate=.9;const p=C.voice.slice(0,2);const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith(p));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 
-function setUnit(c,u){C=c;U=u;DATA=u.cats;CATS=Object.keys(DATA);ITEMS=[];CATS.forEach(k=>DATA[k].forEach(([de,fr])=>ITEMS.push({cat:k,de,fr})));KNOWN=new Set(u.known||[]);
+function setUnit(c,u){if(c.type==="math"){C=c;U=u;DATA={};CATS=[];ITEMS=[];KNOWN=new Set();UNITS=u.steps.map(st=>({name:st.name,sub:st.sub,lessons:st.lessons.map(l=>({...l,mode:"math"}))}));LESSONS=UNITS.flatMap(x=>x.lessons);return}
+ C=c;U=u;DATA=u.cats;CATS=Object.keys(DATA);ITEMS=[];CATS.forEach(k=>DATA[k].forEach(([de,fr])=>ITEMS.push({cat:k,de,fr})));KNOWN=new Set(u.known||[]);
  const known=it=>KNOWN.has(it.de);UNITS=[];const WRITE=[];
  const kn=ITEMS.filter(known);
  if(kn.length){const ch=[];for(let i=0;i<kn.length;i+=12)ch.push(kn.slice(i,i+12));UNITS.push({name:"Déjà connus",sub:"Les mots de base : choisis la bonne traduction",lessons:ch.map((items,k)=>({id:"k"+k,mode:"known",label:"Révision "+(k+1),items}))})}
@@ -276,7 +313,67 @@ function plural(it){if(!isNoun(it)||/\(Pl\.\)/.test(it.de))return null;const p=i
 function typeEx(it){const c=core(it);return{t:"type",it,ttl:isSent(it)?"Traduis la phrase en "+C.adj:"Écris en "+C.adj,ptxt:it.fr,plang:"FR",hint:isNoun(it)?"Avec l'article : der, die ou das":isSent(it)?"La phrase entière":"",acc:alts(c),sol:it.de,sub:it.fr,say:c,tol:true,art:isNoun(it)}}
 function reviewPool(){const pre=U.id+"|";const e=Object.entries(S.errs).filter(([k,n])=>n>0&&k.startsWith(pre)).sort((a,b)=>b[1]-a[1]).map(([k])=>ITEMS.find(x=>x.de===k.slice(pre.length))).filter(Boolean).slice(0,12);return e.length>=8?e:e.concat(shuffle(ITEMS.filter(x=>!e.includes(x))).slice(0,12-e.length))}
 const mcEx=(it,dir)=>({t:"mc",dir,it,sol:dir==="fd"?it.de:it.fr,sub:dir==="fd"?it.fr:it.de,say:core(it)});
-function buildLesson(ls){
+/* ===== maths ===== */
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function numEx(a,op,b,mode){const ans=op==="+"?a+b:a*b;const sub=op==="×"&&a>1&&a<=6?Array(a).fill(b).join(" + ")+" = "+ans:"";
+ return{t:mode==="mc"?"mcnum":"mnum",it:{de:a+" "+op+" "+b,fr:String(ans)},a,b,op,ans,dots:op==="+"?ans<=20:ans<=30,sol:a+" "+op+" "+b+" = "+ans,sub,say:a+(op==="+"?" plus ":" fois ")+b+" égale "+ans}}
+function colEx(d,carry){const lo=10**(d-1),hi=10**d-1;let a,b;for(let k=0;k<500;k++){a=R(lo,hi);b=R(lo,hi);const A=String(a).split("").reverse(),B=String(b).split("").reverse();let c=0,any=false,ok=true;
+  for(let i=0;i<d;i++){const s=+A[i]+ +B[i]+c;if(s>=10){any=true;c=1}else c=0}if((carry?any:!any)&&a+b<10**d)break}
+ const s=a+b;return{t:"mcol",it:{de:a+" + "+b,fr:String(s)},a,b,op:"+",ans:s,carry,sol:a+" + "+b+" = "+s,sub:carry?carryNote(a,b):"",say:a+" plus "+b+" égale "+s}}
+function carryNote(a,b){const A=String(a).split("").reverse(),B=String(b).split("").reverse(),N=["unités","dizaines","centaines","milliers"],out=[];let c=0;
+ for(let i=0;i<Math.max(A.length,B.length);i++){const s=(+A[i]||0)+(+B[i]||0)+c;out.push(N[i]+" : "+(c?(+A[i]||0)+" + "+(+B[i]||0)+" + 1 (retenue)":(+A[i]||0)+" + "+(+B[i]||0))+" = "+s+(s>=10?" → j'écris "+(s%10)+", je retiens 1":""));c=s>=10?1:0}
+ return out.join(" · ")}
+const GEN={
+ add1:(ls,i)=>{const a=R(1,8),b=R(1,10-a);return numEx(a,"+",b,i<ls.n/2?"mc":"num")},
+ add2:(ls,i)=>{const a=R(3,9),b=R(Math.max(2,10-a+1),9);return numEx(a,"+",b,i<ls.n/2?"mc":"num")},
+ col:(ls)=>colEx(ls.d,ls.r),
+ mul0:()=>numEx(R(2,5),"×",R(2,5),"mc"),
+ tab:(ls,i)=>{const b=R(1,10);return Math.random()<.3?numEx(b,"×",ls.k,i<ls.n/2?"mc":"num"):numEx(ls.k,"×",b,i<ls.n/2?"mc":"num")},
+ mix:(ls,i)=>numEx(R(2,10),"×",R(2,10),i<3?"mc":"num")};
+function buildMath(ls){if(ls.id==="rev"){const pool=LESSONS.filter(l=>S.done[dk(l)]);const src=pool.length?pool:LESSONS.slice(0,2);return Array.from({length:10},(_,i)=>{const l=pick(src);return GEN[l.gen](l,99)})}
+ const q=[];if(ls.intro)q.push({t:"mintro",kind:ls.intro,k:ls.k});const seen=new Set();
+ for(let i=0,g=0;i<ls.n&&g<200;g++){const e=GEN[ls.gen](ls,i);if(seen.has(e.it.de)&&g<150)continue;seen.add(e.it.de);q.push(e);i++}return q}
+function dotsEl(ex){const d=document.createElement("div");d.className="dots";const grp=(n,y)=>`<div class="grp">${'<span class="dot'+(y?" y":"")+'"></span>'.repeat(n)}</div>`;
+ d.innerHTML=ex.op==="+"?grp(ex.a)+"+"+grp(ex.b,1):Array.from({length:ex.a},(_,i)=>grp(ex.b,i%2)).join("");$("ex").append(d)}
+function keypad(onKey){const k=document.createElement("div");k.className="kp";
+ k.innerHTML=[1,2,3,4,5,6,7,8,9,0].map(n=>`<button class="kk" data-k="${n}">${n}</button>`).join("")+`<button class="kk del" data-k="del">Effacer</button>`;
+ k.querySelectorAll("button").forEach(b=>b.onclick=()=>{if(state==="answer")onKey(b.dataset.k)});$("ex").append(k);return k}
+function titleM(t){const r=document.createElement("div");r.className="titlerow";r.innerHTML=`<h2>${esc(t)}</h2>`+(canSpeak?`<button class="spk" aria-label="Écouter la consigne">${ic("spk",20)}</button>`:"");const b=r.querySelector(".spk");if(b)b.onclick=()=>speak(t);$("ex").append(r)}
+function rMnum(ex){const mc=ex.t==="mcnum";titleM(mc?"Choisis la bonne réponse":"Écris la réponse");if(ex.dots)dotsEl(ex);
+ const q=document.createElement("div");q.className="numq";q.innerHTML=`<span>${ex.a} ${ex.op} ${ex.b} =</span><span class="ansbox" id="ab">${mc?"?":""}</span>`;$("ex").append(q);
+ if(mc){const c=new Set([ex.ans]);const cand=shuffle([ex.ans+1,ex.ans-1,ex.ans+2,ex.ans-2,ex.ans+10,ex.ans-10,ex.op==="×"?ex.a+ex.b:ex.a*ex.b,ex.ans+ex.a,ex.ans-ex.b]);for(const v of cand){if(v>0&&!c.has(v))c.add(v);if(c.size===4)break}
+  const opts=shuffle([...c]),g=document.createElement("div");g.className="opts two";
+  const btns=opts.map((v,i)=>{const b=document.createElement("button");b.className="opt big";b.textContent=v;b.onclick=()=>{if(state!=="answer")return;btns.forEach(x=>x.classList.remove("sel"));b.classList.add("sel");cur.ans=v;$("ab").textContent=v;setReady(true)};g.append(b);return b});
+  $("ex").append(g);cur.keys=btns;cur.evaluate=()=>({ok:cur.ans===ex.ans,sol:ex.sol,sub:ex.sub});
+  cur.lock=()=>btns.forEach((b,i)=>{b.disabled=true;if(opts[i]===ex.ans)b.classList.add("right");else if(opts[i]===cur.ans)b.classList.add("wrong")});return}
+ let v="";const upd=()=>{$("ab").textContent=v;setReady(v.length>0)};
+ cur.onKey=k=>{if(k==="del")v=v.slice(0,-1);else if(v.length<3)v+=k;upd()};keypad(cur.onKey);
+ cur.evaluate=()=>({ok:+v===ex.ans,sol:ex.sol,sub:ex.sub});cur.lock=()=>$("ex").querySelectorAll(".kk").forEach(b=>b.disabled=true)}
+function rCol(ex){titleM("Calcule en colonnes. Commence à droite !");const s=String(ex.ans),A=String(ex.a),B=String(ex.b),n=s.length;
+ const res=Array(n).fill(""),car=Array(n).fill("");let f={r:"r",i:n-1};const w=document.createElement("div");w.className="colw";w.style.setProperty("--n",n+1);$("ex").append(w);
+ function draw(){let h='<div class="cc"></div>';for(let i=0;i<n;i++)h+=(i<n-1?`<div class="cc cr"><button class="cbox carry${f.r==="c"&&f.i===i?" f":""}" data-r="c" data-i="${i}" aria-label="retenue">${car[i]}</button></div>`:'<div class="cc cr"></div>');
+  h+='<div class="cc"></div>'+A.padStart(n," ").split("").map(d=>`<div class="cc">${d.trim()}</div>`).join("");
+  h+='<div class="cc op">+</div>'+B.padStart(n," ").split("").map(d=>`<div class="cc">${d.trim()}</div>`).join("");
+  h+='<div class="rule"></div><div class="cc"></div>'+res.map((d,i)=>`<div class="cc"><button class="cbox${f.r==="r"&&f.i===i?" f":""}" data-r="r" data-i="${i}" aria-label="chiffre ${i+1} du résultat">${d}</button></div>`).join("");
+  w.innerHTML=h;w.querySelectorAll(".cbox").forEach(b=>b.onclick=()=>{if(state!=="answer")return;f={r:b.dataset.r,i:+b.dataset.i};draw()});setReady(res.every(x=>x!==""))}
+ cur.onKey=k=>{const arr=f.r==="r"?res:car;if(k==="del"){if(arr[f.i]!=="")arr[f.i]="";else if(f.r==="r"&&f.i<n-1){f.i++;res[f.i]=""}}else{arr[f.i]=k;if(f.r==="r"&&f.i>0)f.i--;else if(f.r==="c")f={r:"r",i:f.i}}draw()};
+ draw();keypad(cur.onKey);
+ if(ex.carry){const p=document.createElement("p");p.className="hint";p.textContent="Les petites cases en pointillé servent à noter la retenue.";$("ex").append(p)}
+ cur.evaluate=()=>({ok:res.join("")===s,sol:ex.sol,sub:ex.sub});cur.lock=()=>{w.querySelectorAll(".cbox").forEach(b=>b.disabled=true);$("ex").querySelectorAll(".kk").forEach(b=>b.disabled=true)}}
+function colStatic(a,b,carries){const s=String(a+b),n=s.length,A=String(a).padStart(n," "),B=String(b).padStart(n," ");
+ let h=`<div class="colw" style="--n:${n+1}"><div class="cc"></div>`;for(let i=0;i<n;i++)h+=`<div class="cc cr" style="font-size:1.2rem;color:var(--bad-text)">${carries&&carries[i]||""}</div>`;
+ h+='<div class="cc"></div>'+A.split("").map(d=>`<div class="cc">${d.trim()}</div>`).join("")+'<div class="cc op">+</div>'+B.split("").map(d=>`<div class="cc">${d.trim()}</div>`).join("")+'<div class="rule"></div><div class="cc"></div>'+s.split("").map(d=>`<div class="cc" style="color:var(--good-text)">${d}</div>`).join("")+"</div>";return h}
+function rMintro(ex){const K=ex.kind;let t="",h="",say="";
+ if(K==="add1"){t="Additionner";h=`<div class="dots"><div class="grp">${'<span class="dot"></span>'.repeat(3)}</div>+<div class="grp">${'<span class="dot y"></span>'.repeat(2)}</div></div><div class="numq">3 + 2 = 5</div><ol class="steps"><li>Le signe + veut dire : on met ensemble.</li><li>3 points et 2 points, ça fait 5 points.</li><li>Tu peux compter les points pour t'aider.</li></ol>`;say="Le signe plus veut dire : on met ensemble. 3 points et 2 points, ça fait 5 points."}
+ if(K==="add2"){t="Passer 10";h=`<div class="numq">8 + 5 = 13</div><ol class="steps"><li>8 + 2 = 10 : on complète jusqu'à 10.</li><li>Il reste 3 (car 5 = 2 + 3).</li><li>10 + 3 = 13.</li></ol>`;say="Astuce : on fait 10 d'abord. 8 plus 2 égale 10. Il reste 3. 10 plus 3 égale 13."}
+ if(K==="col"){t="Les colonnes";h=colStatic(23,14)+`<ol class="steps"><li>On écrit les nombres l'un sous l'autre, les unités bien alignées.</li><li>On commence à droite, par les unités : 3 + 4 = 7.</li><li>Puis les dizaines : 2 + 1 = 3.</li><li>Résultat : 37.</li></ol>`;say="On commence toujours à droite, par les unités. 3 plus 4 égale 7. Puis les dizaines : 2 plus 1 égale 3. Le résultat est 37."}
+ if(K==="colr"){t="La retenue";h=colStatic(27,15,["1",""])+`<ol class="steps"><li>Unités : 7 + 5 = 12. C'est plus que 9 !</li><li>On écrit 2 en bas et on retient 1 en haut des dizaines.</li><li>Dizaines : 1 (la retenue) + 2 + 1 = 4.</li><li>Résultat : 42.</li></ol>`;say="Unités : 7 plus 5 égale 12. On écrit 2 et on retient 1 en haut des dizaines. Dizaines : 1 plus 2 plus 1 égale 4. Le résultat est 42."}
+ if(K==="mul"){t="Le signe ×";h=`<div class="dots">${Array.from({length:3},(_,i)=>`<div class="grp">${('<span class="dot'+(i%2?" y":"")+'"></span>').repeat(4)}</div>`).join("")}</div><div class="numq">3 × 4 = 12</div><ol class="steps"><li>× se lit « fois ».</li><li>3 × 4, c'est 3 groupes de 4.</li><li>4 + 4 + 4 = 12.</li></ol>`;say="Le signe fois. 3 fois 4, c'est 3 groupes de 4. 4 plus 4 plus 4 égale 12."}
+ if(K==="tab"){const k=ex.k;t="La table de "+k;h=`<div class="tabl">${Array.from({length:10},(_,i)=>`<span>${k} × ${i+1} = <b>${k*(i+1)}</b></span>`).join("")}</div><ol class="steps"><li>Lis la table à voix haute, deux fois.</li><li>Chaque ligne, c'est ${k} de plus que la ligne d'avant.</li></ol>`;say="La table de "+k+". "+Array.from({length:10},(_,i)=>k+" fois "+(i+1)+" égale "+k*(i+1)).join(". ")}
+ titleM(t);const d=document.createElement("div");d.className="intro";d.innerHTML=`<span class="tag">À savoir</span>${h}`+(canSpeak?`<button class="spk">${ic("spk",18)}Écouter</button>`:"");$("ex").append(d);const b=d.querySelector(".spk");if(b)b.onclick=()=>speak(say);
+ $("skip").hidden=true;$("check").textContent="J'ai compris";setReady(true)}
+
+function buildLesson(ls){if(C.type==="math")return buildMath(ls);
  if(ls.mode==="review"||ls.mode==="known")return shuffle(ls.mode==="review"?reviewPool():ls.items).map(it=>mcEx(it,Math.random()<.5?"fd":"df"));
  if(ls.mode==="write")return shuffle(ls.items).map(typeEx);
  const q=[];ls.items.forEach(it=>{q.push({t:"intro",it});q.push(mcEx(it,"fd"))});
@@ -290,8 +387,8 @@ const topbar=back=>`<div class="topbar">${back?`<button class="back" id="toHome"
 function wireTop(){const s=$("snd");if(s)s.onclick=()=>{S.sound=!S.sound;save();$("home").hidden?renderPath():renderHome()};const b=$("toHome");if(b)b.onclick=()=>{renderHome();show("home")}}
 function unitProgress(c,u){const prevC=C,prevU=U;setUnit(c,u);const d=LESSONS.filter(l=>S.done[dk(l)]).length,t=LESSONS.length,n=ITEMS.length;if(prevC)setUnit(prevC,prevU);return{d,t,n}}
 function renderHome(){
- $("home").innerHTML=topbar(false)+`<div class="hello"><span>Salut ${esc(ME.display)} !</span><button class="linkbtn" id="logout">Se déconnecter</button></div><h1>Révisions</h1><p class="sub">Choisis une langue et un chapitre</p>`+(ME.role==="teacher"?`<button class="btn primary dashbtn" id="toDash">Voir les statistiques de l'élève</button>`:"")+
- COURSES.map(c=>`<section class="course"><h2><span class="flag">${c.tag}</span>${esc(c.name)}</h2><div class="ucards">${c.units.map(u=>{const p=unitProgress(c,u);return `<button class="ucard" data-c="${c.id}" data-u="${u.id}"><div><div class="t">${esc(u.title)}</div><div class="m">${p.n} mots et phrases · ${p.t} leçons</div></div><div class="pc">${p.d}/${p.t}</div></button>`}).join("")}</div><p class="soon">Les prochains chapitres arrivent ici.</p></section>`).join("");
+ $("home").innerHTML=topbar(false)+`<div class="hello"><span>Salut ${esc(ME.display)} !</span><button class="linkbtn" id="logout">Se déconnecter</button></div><h1>Révisions</h1><p class="sub">Choisis une langue et un chapitre</p>`+(ME.role==="teacher"?`<button class="btn primary dashbtn" id="toDash">Voir les statistiques des élèves</button>`:"")+
+ myCourses().map(c=>`<section class="course"><h2><span class="flag">${c.tag}</span>${esc(c.name)}</h2><div class="ucards">${c.units.map(u=>{const p=unitProgress(c,u);return `<button class="ucard" data-c="${c.id}" data-u="${u.id}"><div><div class="t">${esc(u.title)}</div><div class="m">${c.type==="math"?"":p.n+" mots et phrases · "}${p.t} leçons</div></div><div class="pc">${p.d}/${p.t}</div></button>`}).join("")}</div><p class="soon">Les prochains chapitres arrivent ici.</p></section>`).join("");
  $("logout").onclick=logout;if($("toDash"))$("toDash").onclick=renderDash;
  $("home").querySelectorAll(".ucard").forEach(b=>b.onclick=()=>{const c=COURSES.find(x=>x.id===b.dataset.c);setUnit(c,c.units.find(u=>u.id===b.dataset.u));renderPath();show("pathv")});
  wireTop()}
@@ -300,14 +397,14 @@ function renderPath(){
  const node=l=>{const st=S.done[dk(l)]||0,cls=l===next?"next":st?"done":"";const x=off[g++%8];
   return `<div class="nw ${cls}" style="--x:${x}px"><button class="node" data-id="${l.id}" aria-label="${esc(l.label)}">${ic(l.mode==="review"?"gym":st?"star":"play",30)}</button><span class="nlabel">${esc(l.label)}</span>${l.id!=="rev"?`<span class="stars">${[1,2,3].map(i=>`<span class="${i<=st?"on":""}">${ic("star",14)}</span>`).join("")}</span>`:""}</div>`};
  const nerr=Object.entries(S.errs).filter(([k,n])=>n>0&&k.startsWith(U.id+"|")).length;
- $("pathv").innerHTML=topbar(true)+`<h1>${esc(U.title)}</h1><p class="sub">${esc(C.name)} · on découvre et on reconnaît, on écrit seulement à la fin</p>
+ $("pathv").innerHTML=topbar(true)+`<h1>${esc(U.title)}</h1><p class="sub">${esc(C.name)} · ${C.type==="math"?"une étape après l'autre":"on découvre et on reconnaît, on écrit seulement à la fin"}</p>
  ${UNITS.map((u,ui)=>`<section class="unit"><div class="unit-head"><div class="eyebrow">Étape ${ui+1}</div><h2>${esc(u.name)}</h2><p>${esc(u.sub)}</p></div><div class="path">${u.lessons.map(node).join("")}</div></section>`).join("")}
  <section class="unit"><div class="unit-head"><div class="eyebrow">Entraînement</div><h2>Mots à revoir</h2><p>${nerr?nerr+" mot"+(nerr>1?"s":"")+" ratés reviennent ici en priorité":"Tes erreurs viendront ici."}</p></div><div class="path">${node(REVIEW)}</div></section>`;
  $("pathv").querySelectorAll(".node").forEach(b=>b.onclick=()=>start(b.dataset.id==="rev"?REVIEW:LESSONS.find(l=>l.id===b.dataset.id)));
  wireTop()}
 
 let L=null,cur=null,state="answer";
-function start(ls){L={ls,q:buildLesson(ls),i:0,hearts:5,first:0,combo:0,t0:Date.now(),missed:new Set(),rid:Math.random().toString(36).slice(2,10)};log("start",{unit:U.id,lesson:ls.id,label:ls.label,mode:ls.mode,n:L.q.length,rid:L.rid});L.base=L.q.filter(x=>x.t!=="match"&&x.t!=="intro").length;show("lesson");renderEx()}
+function start(ls){L={ls,q:buildLesson(ls),i:0,hearts:C.type==="math"?Infinity:5,first:0,combo:0,t0:Date.now(),missed:new Set(),rid:Math.random().toString(36).slice(2,10)};log("start",{unit:U.id,lesson:ls.id,label:ls.label,mode:ls.mode,n:L.q.length,rid:L.rid});L.base=L.q.filter(x=>!["match","intro","mintro"].includes(x.t)).length;show("lesson");renderEx()}
 function setReady(b){$("check").disabled=!b;if(cur)cur.ready=b}
 function title(t){const h=document.createElement("h2");h.textContent=t;$("ex").append(h)}
 function promptEl(text,lang,say){const d=document.createElement("div");d.className="prompt";d.innerHTML=`<span class="lang">${lang}</span><span class="txt">${esc(text)}</span>`+(say&&canSpeak?`<button class="spk" aria-label="Écouter">${ic("spk",20)}</button>`:"");const b=d.querySelector(".spk");if(b)b.onclick=()=>speak(text);$("ex").append(d);return d}
@@ -316,7 +413,8 @@ function renderEx(){
  $("pfill").style.width=(L.i/L.q.length*100)+"%";$("hcount").textContent=L.hearts;
  $("combo").textContent=L.combo>=3?L.combo+" bonnes réponses d'affilée":"";
  $("foot").className="";$("fb").hidden=true;$("check").textContent="Vérifier";setReady(false);$("skip").hidden=ex.t==="match";$("check").hidden=ex.t==="match";
- $("ex").innerHTML="";({intro:rIntro,mc:rMC,type:rType,match:rMatch})[ex.t](ex);
+ $("lesson").querySelector(".hearts").hidden=C.type==="math";
+ $("ex").innerHTML="";({intro:rIntro,mc:rMC,type:rType,match:rMatch,mnum:rMnum,mcnum:rMnum,mcol:rCol,mintro:rMintro})[ex.t](ex);
 }
 function rIntro(ex){const it=ex.it,c=core(it);title("Nouveau mot");
  let de=esc(c);const m=C.id==="de"&&c.match(/^(der|die|das) (.*)$/);if(m)de=`<span class="a-${m[1]}">${m[1]}</span> ${esc(m[2])}`;
@@ -373,12 +471,13 @@ function feedback(r){state="feedback";const ex=cur.ex;
  $("check").focus();
 }
 function advance(){if(L.hearts<=0)return end(false);L.i++;if(L.i>=L.q.length)return end(true);renderEx()}
-$("check").onclick=()=>{if(state==="feedback"||(cur&&cur.ex.t==="intro"))return advance();if(cur&&cur.ready&&cur.evaluate)feedback(cur.evaluate())};
+$("check").onclick=()=>{if(state==="feedback"||(cur&&(cur.ex.t==="intro"||cur.ex.t==="mintro")))return advance();if(cur&&cur.ready&&cur.evaluate)feedback(cur.evaluate())};
 $("skip").onclick=()=>{if(state!=="answer")return;feedback({ok:false,skip:true,sol:cur.ex.sol,sub:cur.ex.sub})};
 $("quit").onclick=()=>{if(canSpeak)speechSynthesis.cancel();log("quit",{unit:U.id,lesson:L.ls.id,rid:L.rid,at:L.i,of:L.q.length,secs:Math.round((Date.now()-L.t0)/1000)});flush();renderPath();show("pathv")};
 document.addEventListener("keydown",e=>{if($("lesson").hidden)return;
  if(e.key==="Enter"){e.preventDefault();$("check").click();return}
  if(e.key==="Escape"){$("quit").click();return}
+ if(state==="answer"&&cur.onKey&&(/^[0-9]$/.test(e.key)||e.key==="Backspace")){e.preventDefault();cur.onKey(e.key==="Backspace"?"del":e.key);return}
  if(state==="answer"&&cur.keys&&/^[1-9]$/.test(e.key)&&document.activeElement.tagName!=="INPUT"){const b=cur.keys[+e.key-1];if(b)b.click()}});
 function end(ok){show("end");const secs=Math.round((Date.now()-L.t0)/1000),acc=L.base?Math.round(L.first/L.base*100):100;let xp=0;
  if(ok){xp=10+L.first+(L.missed.size?0:5);S.xp+=xp;bumpStreak();const st=acc>=95?3:acc>=80?2:1;if(L.ls.id!=="rev")S.done[dk(L.ls)]=Math.max(S.done[dk(L.ls)]||0,st);save()}
@@ -389,9 +488,10 @@ function end(ok){show("end");const secs=Math.round((Date.now()-L.t0)/1000),acc=L
  ${miss.length?`<div class="miss"><h3>À revoir</h3><ul>${miss.map(it=>`<li><b>${esc(it.de)}</b> · ${esc(it.fr)}</li>`).join("")}</ul></div>`:""}
  <div class="endbtns">${ok?"":`<button class="btn primary" id="retry">Réessayer</button>`}<button class="btn ${ok?"primary":"ghost"}" id="home2">Continuer</button></div></div>`;
  const ls=L.ls;if($("retry"))$("retry").onclick=()=>start(ls);$("home2").onclick=()=>{renderPath();show("pathv")};$("home2").focus()}
+const myCourses=()=>ME&&ME.role!=="teacher"&&ME.courses?COURSES.filter(c=>ME.courses.includes(c.id)):COURSES;
 /* connexion */
-function logout(){flush();try{localStorage.removeItem("revision-me")}catch(e){}ME=null;$("lp").value="";show("login")}
-async function doLogin(name,pw){const r=await api({action:"login",name,pw});ME={name,pw,user:r.user,role:r.role,display:r.display};
+function logout(){flush();if(ME&&S){clearTimeout(saveT);api({action:"save",progress:S}).catch(()=>{})}try{localStorage.removeItem("revision-me")}catch(e){}ME=null;$("lp").value="";show("login")}
+async function doLogin(name,pw){const r=await api({action:"login",name,pw});ME={name,pw,user:r.user,role:r.role,display:r.display,courses:r.courses};
  try{localStorage.setItem("revision-me",JSON.stringify({name,pw}))}catch(e){}loadProgress(r.progress);log("visit",{w:innerWidth});renderHome();show("home")}
 $("lf").addEventListener("submit",async e=>{e.preventDefault();const n=$("ln").value.trim(),p=$("lp").value.trim();$("lerr").hidden=true;
  if(!n||!p){$("lerr").textContent="Écris ton prénom et ton mot de passe.";$("lerr").hidden=false;return}
@@ -408,9 +508,10 @@ const pct=(a,b)=>b?Math.round(a/b*100)+" %":"–";
 const mins=s=>s>=60?Math.round(s/60)+" min":s+" s";
 function unitName(id){for(const c of COURSES)for(const u of c.units)if(u.id===id)return c.tag+" · "+u.title;return id}
 function tbl(head,rows){return `<div class="tw"><table class="tbl"><thead><tr>${head.map(h=>`<th class="${h[1]||""}">${h[0]}</th>`).join("")}</tr></thead><tbody>${rows.length?rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${head[i][1]||""}">${c}</td>`).join("")}</tr>`).join(""):`<tr><td colspan="${head.length}">Rien pour l'instant.</td></tr>`}</tbody></table></div>`}
+let DSTU=null;
 async function renderDash(){show("dash");$("dash").innerHTML=`<div class="topbar"><button class="back" id="dBack">${ic("back",20)}Accueil</button><button class="linkbtn" id="dRef">Actualiser</button></div><h1>Statistiques</h1><p class="sub">Chargement…</p>`;
  $("dBack").onclick=()=>{renderHome();show("home")};$("dRef").onclick=renderDash;
- let r;try{r=await api({action:"stats"})}catch(e){$("dash").querySelector(".sub").textContent="Impossible de charger les statistiques : "+e.message;return}
+ let r;try{r=await api({action:"stats",student:DSTU})}catch(e){$("dash").querySelector(".sub").textContent="Impossible de charger les statistiques : "+e.message;return}
  const ev=r.events.sort((a,b)=>a.ts-b.ts),by=t=>ev.filter(e=>e.type===t);
  const starts=by("start"),fins=by("finish"),fails=by("fail"),quits=by("quit"),ans=by("answer"),visits=by("visit"),matches=by("match");
  const ended=new Set([...fins,...fails].map(e=>e.rid)),aband=starts.filter(s=>!ended.has(s.rid));
@@ -436,19 +537,21 @@ async function renderDash(){show("dash");$("dash").innerHTML=`<div class="topbar
  const hard=[...wmap.values()].filter(o=>o.err>0).sort((x,y)=>y.err/y.n-x.err/x.n||y.err-x.err).slice(0,25).map(o=>[`<b>${esc(o.a.item)}</b>`,esc(o.a.fr),o.n,o.err,o.skip,`<span class="pill ${o.err/o.n>.5?"b":"m"}">${pct(o.err,o.n)}</span>`]);
  const easy=[...wmap.values()].filter(o=>o.err===0&&o.n>=2).length;
  // types d'exercice
- const EX={"mc-fd":"QCM français → langue","mc-df":"QCM langue → français","type":"Écrire le mot"};
+ const EX={"mc-fd":"QCM français → langue","mc-df":"QCM langue → français","type":"Écrire le mot","mcnum":"Calcul : choisir la réponse","mnum":"Calcul : écrire la réponse","mcol":"Addition en colonnes"};
  const xrows=Object.keys(EX).map(k=>{const a=ans.filter(x=>x.ex===k);return[EX[k],a.length,pct(a.filter(x=>x.ok).length,a.length)]}).concat([["Paires (erreurs par exercice)",matches.length,matches.length?(matches.reduce((s,m)=>s+m.errors,0)/matches.length).toFixed(1)+" erreur(s)":"–"]]);
  // activité récente
  const LBL={visit:"Ouvre le site",start:"Commence",finish:"Termine",fail:"Échoue (plus de cœurs)",quit:"Abandonne"};
  const recent=ev.filter(e=>e.type!=="answer"&&e.type!=="match").slice(-40).reverse().map(e=>{const st=starts.find(s=>s.rid===e.rid);const lab=e.label||(st&&st.label)||"";
   return[fmtT(e.ts),`<span class="pill ${e.type==="finish"?"g":e.type==="fail"||e.type==="quit"?"b":"m"}">${LBL[e.type]||e.type}</span>`,e.unit?esc(unitName(e.unit)+" · "+lab):"",e.type==="finish"||e.type==="fail"?e.acc+" % · "+mins(e.secs||0):e.type==="quit"?`à la question ${e.at+1}/${e.of}`:""]});
- $("dash").querySelector(".sub").textContent=`Élève : ${r.student} · dernière activité : ${last?fmtT(last):"jamais"}`;
+ DSTU=r.studentId;$("dash").querySelector(".sub").textContent=`Élève : ${r.student} · dernière activité : ${last?fmtT(last):"jamais"}`;
+ $("dash").querySelector(".sub").insertAdjacentHTML("afterend",`<div class="stu">${(r.students||[]).map(x=>`<button data-s="${x.id}" aria-pressed="${x.id===r.studentId}">${esc(x.display)}</button>`).join("")}</div>`);
+ $("dash").querySelectorAll(".stu button").forEach(b=>b.onclick=()=>{DSTU=b.dataset.s;renderDash()});
  $("dash").insertAdjacentHTML("beforeend",`
  <div class="kpis">${kpi(daysW.size+" / 7","jours actifs cette semaine")}${kpi(visits.length,"fois sur le site")}${kpi(days.size,"jours actifs au total")}${kpi(starts.length,"leçons commencées")}${kpi(fins.length,"leçons terminées")}${kpi(aband.length,"commencées sans finir")}${kpi(fails.length,"échouées (plus de cœurs)")}${kpi(ans.length,"réponses données")}${kpi(pct(ok,ans.length),"réponses justes")}${kpi(pct(firstOk,first.length),"justes du premier coup")}${kpi(ans.filter(a=>a.skip).length,"« Je ne sais pas »")}${kpi(mins(secs),"temps en leçon")}${kpi(r.progress?r.progress.xp+" XP":"0 XP","XP total")}${kpi(r.progress&&r.progress.streak?r.progress.streak+" j":"–","série de jours")}</div>
  <section class="dsec"><h2>Par semaine</h2><p class="note">Semaine qui commence le lundi indiqué.</p>${tbl([["Semaine"],["Jours","n"],["Visites","n"],["Commencées","n"],["Terminées","n"],["Abandonnées","n"],["Réponses","n"],["Justes","n"],["Temps","n"]],wrows)}</section>
  <section class="dsec"><h2>Par jour</h2><p class="note">Les 21 derniers jours avec de l'activité.</p>${tbl([["Jour"],["Visites","n"],["Commencées","n"],["Terminées","n"],["Réponses","n"],["Justes","n"]],drows)}</section>
  <section class="dsec"><h2>Par leçon</h2>${tbl([["Chapitre"],["Leçon"],["Commencée","n"],["Terminée","n"],["Échouée","n"],["Abandonnée","n"],["Meilleure","n"],["Moyenne","n"]],lrows)}</section>
- <section class="dsec"><h2>Mots les plus difficiles</h2><p class="note">Classés par taux d'erreur. ${easy} mot(s) vus au moins 2 fois sans aucune erreur.</p>${tbl([["Mot"],["Français"],["Vu","n"],["Erreurs","n"],["Je ne sais pas","n"],["Taux d'erreur","n"]],hard)}</section>
+ <section class="dsec"><h2>Les plus difficiles</h2><p class="note">Mots ou calculs classés par taux d'erreur. ${easy} vu(s) au moins 2 fois sans aucune erreur.</p>${tbl([["Mot / calcul"],["Réponse"],["Vu","n"],["Erreurs","n"],["Je ne sais pas","n"],["Taux d'erreur","n"]],hard)}</section>
  <section class="dsec"><h2>Par type d'exercice</h2>${tbl([["Exercice"],["Réponses","n"],["Justes","n"]],xrows)}</section>
  <section class="dsec"><h2>Activité récente</h2>${tbl([["Quand"],["Quoi"],["Leçon"],["Résultat"]],recent)}</section>`)}
 
