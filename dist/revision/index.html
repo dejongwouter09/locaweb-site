@@ -151,7 +151,11 @@ h1{font:700 2rem var(--display);margin:0;text-wrap:balance}
 .ansbox{display:inline-grid;place-items:center;min-width:84px;height:64px;padding:0 10px;border:3px solid var(--primary);border-radius:14px;background:var(--primary-tint);color:var(--primary)}
 .dots{display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap;font:600 1.6rem var(--display);color:var(--muted)}
 .grp{display:flex;flex-wrap:wrap;gap:6px;max-width:132px;justify-content:center;padding:8px;border:2px dashed var(--line-deep);border-radius:12px}
-.dot{width:18px;height:18px;border-radius:50%;background:var(--primary)}.dot.y{background:var(--gold)}
+.dot{width:18px;height:18px;border-radius:50%;background:var(--primary)}.dot.x{background:var(--line-deep);position:relative}.dot.x::after{content:"";position:absolute;left:-3px;right:-3px;top:8px;height:3px;background:var(--bad);transform:rotate(-35deg)}
+.story{background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.story .spk{display:flex;gap:8px;align-items:center;font:800 .85rem var(--body);padding:8px 14px}
+.story p{margin:0;font:700 1.25rem var(--body);line-height:1.5}
+.opts.three{grid-template-columns:repeat(3,1fr)}.dot.y{background:var(--gold)}
 .opts.two{grid-template-columns:1fr 1fr}
 .opt.big{justify-content:center;font:600 1.8rem var(--display);padding:14px}
 .kp{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%;max-width:420px;margin:0 auto}
@@ -232,12 +236,24 @@ const COURSES=[
   {name:"Additionner",sub:"Petits nombres, avec des points pour compter",lessons:[{id:"a1",label:"Jusqu'à 10",gen:"add1",n:10,intro:"add1"},{id:"a2",label:"Jusqu'à 20",gen:"add2",n:10,intro:"add2"}]},
   {name:"En colonnes",sub:"On commence toujours à droite, par les unités",lessons:[{id:"c1",label:"Sans retenue",gen:"col",d:2,r:false,n:8,intro:"col"},{id:"c2",label:"Avec retenue",gen:"col",d:2,r:true,n:8,intro:"colr"}]},
   {name:"Plus grands nombres",sub:"Trois chiffres : unités, dizaines, centaines",lessons:[{id:"c3",label:"Sans retenue",gen:"col",d:3,r:false,n:8},{id:"c4",label:"Avec retenue",gen:"col",d:3,r:true,n:8}]}]},
+ {id:"m-sub",title:"Soustractions",steps:[
+  {name:"Enlever",sub:"Le signe − veut dire : on enlève",lessons:[{id:"s1",label:"Jusqu'à 10",gen:"sub1",n:10,intro:"sub"},{id:"s2",label:"Jusqu'à 20",gen:"sub2",n:10,intro:"sub2"}]},
+  {name:"Avec les dizaines",sub:"70 − 30, 45 − 20",lessons:[{id:"s3",label:"Dizaines rondes",gen:"sub10",n:10,intro:"sub10"}]},
+  {name:"En colonnes",sub:"Unités d'abord, puis dizaines",lessons:[{id:"s4",label:"Sans emprunt",gen:"subcol",n:8,intro:"subcol"}]}]},
+ {id:"m-dbl",title:"Doubles et moitiés",steps:[
+  {name:"Les doubles",sub:"Le double, c'est 2 fois le même nombre",lessons:[{id:"d1",label:"Doubles jusqu'à 10",gen:"dbl1",n:10,intro:"dbl"},{id:"d2",label:"Doubles plus grands",gen:"dbl2",n:10}]},
+  {name:"Les moitiés",sub:"La moitié, c'est partager en 2 parts égales",lessons:[{id:"h1",label:"Moitiés jusqu'à 20",gen:"half1",n:10,intro:"half"},{id:"h2",label:"Moitiés plus grandes",gen:"half2",n:10}]},
+  {name:"Mélange",sub:"Double ou moitié ? Lis bien !",lessons:[{id:"dh",label:"Doubles et moitiés",gen:"dhmix",n:12}]}]},
  {id:"m-mul",title:"Multiplications jusqu'à 10",steps:[
   {name:"C'est quoi « × » ?",sub:"3 × 4, c'est 3 fois 4",lessons:[{id:"m0",label:"Découvrir",gen:"mul0",n:8,intro:"mul"}]},
   {name:"Tables faciles",sub:"Les tables de 2, 5 et 10",lessons:[2,5,10].map(k=>({id:"t"+k,label:"Table de "+k,gen:"tab",k,n:10,intro:"tab"}))},
   {name:"Tables moyennes",sub:"Les tables de 3 et 4",lessons:[3,4].map(k=>({id:"t"+k,label:"Table de "+k,gen:"tab",k,n:10,intro:"tab"}))},
   {name:"Tables difficiles",sub:"Les tables de 6, 7, 8 et 9",lessons:[6,7,8,9].map(k=>({id:"t"+k,label:"Table de "+k,gen:"tab",k,n:10,intro:"tab"}))},
-  {name:"Mélange",sub:"Toutes les tables ensemble",lessons:[{id:"mx",label:"Tout mélangé",gen:"mix",n:12}]}]}
+  {name:"Mélange",sub:"Toutes les tables ensemble",lessons:[{id:"mx",label:"Tout mélangé",gen:"mix",n:12}]},
+  {name:"Par cœur",sub:"Sans aide et sans choix : le plus vite possible",lessons:[{id:"q1",label:"Défi 2, 5, 10",gen:"chrono",ks:[2,5,10],n:12,chrono:true,intro:"chrono"},{id:"q2",label:"Défi 3 et 4",gen:"chrono",ks:[3,4],n:12,chrono:true},{id:"q3",label:"Défi 6 à 9",gen:"chrono",ks:[6,7,8,9],n:15,chrono:true},{id:"q4",label:"Défi toutes les tables",gen:"chrono",ks:[2,3,4,5,6,7,8,9,10],n:20,chrono:true}]}]},
+ {id:"m-prob",title:"Problèmes",steps:[
+  {name:"Comprendre l'histoire",sub:"Faut-il ajouter, enlever ou multiplier ?",lessons:[{id:"p0",label:"Quelle opération ?",gen:"pop",n:9,intro:"prob"}]},
+  {name:"Résoudre",sub:"Trouve l'opération, puis calcule",lessons:[{id:"p1",label:"Ajouter ou enlever",gen:"prob",ops:["+","−"],n:8},{id:"p2",label:"Fois, double, moitié",gen:"prob",ops:["×","d","h"],n:8},{id:"p3",label:"Tout mélangé",gen:"prob",ops:["+","−","×","d","h"],n:10}]}]}
 ]}];
 /* ============ MOTEUR ============ */
 let C=null,U=null,DATA={},CATS=[],ITEMS=[],KNOWN=new Set(),UNITS=[],LESSONS=[];
@@ -315,8 +331,23 @@ function reviewPool(){const pre=U.id+"|";const e=Object.entries(S.errs).filter((
 const mcEx=(it,dir)=>({t:"mc",dir,it,sol:dir==="fd"?it.de:it.fr,sub:dir==="fd"?it.fr:it.de,say:core(it)});
 /* ===== maths ===== */
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
-function numEx(a,op,b,mode){const ans=op==="+"?a+b:a*b;const sub=op==="×"&&a>1&&a<=6?Array(a).fill(b).join(" + ")+" = "+ans:"";
- return{t:mode==="mc"?"mcnum":"mnum",it:{de:a+" "+op+" "+b,fr:String(ans)},a,b,op,ans,dots:op==="+"?ans<=20:ans<=30,sol:a+" "+op+" "+b+" = "+ans,sub,say:a+(op==="+"?" plus ":" fois ")+b+" égale "+ans}}
+function numEx(a,op,b,mode){const ans=op==="+"?a+b:op==="−"?a-b:a*b;const sub=op==="×"&&a>1&&a<=6?Array(a).fill(b).join(" + ")+" = "+ans:"";
+ return{t:mode==="mc"?"mcnum":"mnum",it:{de:a+" "+op+" "+b,fr:String(ans)},a,b,op,ans,dots:op==="×"?ans<=30:Math.max(a,ans)<=20,sol:a+" "+op+" "+b+" = "+ans,sub,say:a+(op==="+"?" plus ":op==="−"?" moins ":" fois ")+b+" égale "+ans}}
+function dhEx(kind,n,mode,dots){const ans=kind==="d"?n*2:n/2,lab=(kind==="d"?"Le double de ":"La moitié de ")+n;
+ return{t:mode==="mc"?"mcnum":"mnum",it:{de:lab,fr:String(ans)},label:lab+" =",kind,n,a:n,b:2,op:kind==="d"?"×":":",ans,dots,sol:lab+" = "+ans,sub:kind==="d"?n+" + "+n+" = "+ans:ans+" + "+ans+" = "+n,say:lab+" égale "+ans}}
+function colSub(d){const lo=10**(d-1),hi=10**d-1;let a,b;for(let k=0;k<500;k++){a=R(lo+10**(d-1),hi);const A=String(a).split("");b=+A.map((x,i)=>R(i===0?1:0,+x)).join("");if(b>=lo&&a-b>=lo&&a!==b)break}
+ return{t:"mcol",it:{de:a+" − "+b,fr:String(a-b)},a,b,op:"−",ans:a-b,carry:false,sol:a+" − "+b+" = "+(a-b),sub:"",say:a+" moins "+b+" égale "+(a-b)}}
+const NAMES=["Léo","Noah","Luca","Tom","Sam","Nino","Hugo","Adam"];
+const PROB={"+":[(n,a,b)=>[`${n} a ${a} billes. Il en gagne encore ${b}. Combien de billes a-t-il maintenant ?`,"billes"],(n,a,b)=>[`Dans le bus, il y a ${a} enfants. ${b} enfants montent. Combien d'enfants y a-t-il dans le bus ?`,"enfants"],(n,a,b)=>[`${n} lit ${a} pages lundi et ${b} pages mardi. Combien de pages a-t-il lues en tout ?`,"pages"]],
+ "−":[(n,a,b)=>[`${n} a ${a} bonbons. Il en mange ${b}. Combien de bonbons lui reste-t-il ?`,"bonbons"],(n,a,b)=>[`Il y a ${a} oiseaux sur un arbre. ${b} oiseaux s'envolent. Combien d'oiseaux restent sur l'arbre ?`,"oiseaux"],(n,a,b)=>[`${n} a ${a} francs. Il achète un livre à ${b} francs. Combien de francs lui reste-t-il ?`,"francs"]],
+ "×":[(n,a,b)=>[`Il y a ${a} boîtes. Dans chaque boîte, il y a ${b} crayons. Combien de crayons y a-t-il en tout ?`,"crayons"],(n,a,b)=>[`${n} achète ${a} paquets de ${b} biscuits. Combien de biscuits a-t-il ?`,"biscuits"],(n,a,b)=>[`Dans la classe, il y a ${a} tables. À chaque table, il y a ${b} enfants. Combien d'enfants y a-t-il en tout ?`,"enfants"]],
+ "d":[(n,a)=>[`${n} a ${a} cartes. Son frère en a le double. Combien de cartes a son frère ?`,"cartes"],(n,a)=>[`Un poisson mesure ${a} cm. Un autre poisson est deux fois plus long. Combien mesure-t-il ?`,"cm"]],
+ "h":[(n,a)=>[`${n} a ${a} bonbons. Il en donne la moitié à son ami. Combien de bonbons donne-t-il ?`,"bonbons"],(n,a)=>[`Il y a ${a} élèves. La moitié va à la piscine. Combien d'élèves vont à la piscine ?`,"élèves"]]};
+const OPNAME={"+":"une addition (+)","−":"une soustraction (−)","×":"une multiplication (×)","d":"un double (× 2)","h":"une moitié (: 2)"};
+function probEx(ops,pop){const op=pick(ops),n=pick(NAMES);let a,b;
+ if(op==="+"){a=R(5,40);b=R(2,20)}else if(op==="−"){a=R(10,50);b=R(2,Math.min(30,a-1))}else if(op==="×"){a=R(2,10);b=R(2,10)}else if(op==="d"){a=R(3,25);b=2}else{a=2*R(3,25);b=2}
+ const [text,unit]=pick(PROB[op])(n,a,b),ans=op==="+"?a+b:op==="−"?a-b:op==="×"?a*b:op==="d"?a*2:a/2,calc=op==="d"?a+" × 2 = "+ans:op==="h"?a+" : 2 = "+ans:a+" "+op+" "+b+" = "+ans;
+ return{t:pop?"mpop":"mprob",it:{de:text,fr:pop?OPNAME[op]:String(ans)},text,unit,op:op==="d"?"×":op==="h"?"−":op,realOp:op,ans,sol:pop?"C'est "+OPNAME[op]:ans+" "+unit,sub:calc,say:text}}
 function colEx(d,carry){const lo=10**(d-1),hi=10**d-1;let a,b;for(let k=0;k<500;k++){a=R(lo,hi);b=R(lo,hi);const A=String(a).split("").reverse(),B=String(b).split("").reverse();let c=0,any=false,ok=true;
   for(let i=0;i<d;i++){const s=+A[i]+ +B[i]+c;if(s>=10){any=true;c=1}else c=0}if((carry?any:!any)&&a+b<10**d)break}
  const s=a+b;return{t:"mcol",it:{de:a+" + "+b,fr:String(s)},a,b,op:"+",ans:s,carry,sol:a+" + "+b+" = "+s,sub:carry?carryNote(a,b):"",say:a+" plus "+b+" égale "+s}}
@@ -329,18 +360,34 @@ const GEN={
  col:(ls)=>colEx(ls.d,ls.r),
  mul0:()=>numEx(R(2,5),"×",R(2,5),"mc"),
  tab:(ls,i)=>{const b=R(1,10);return Math.random()<.3?numEx(b,"×",ls.k,i<ls.n/2?"mc":"num"):numEx(ls.k,"×",b,i<ls.n/2?"mc":"num")},
- mix:(ls,i)=>numEx(R(2,10),"×",R(2,10),i<3?"mc":"num")};
+ mix:(ls,i)=>numEx(R(2,10),"×",R(2,10),i<3?"mc":"num"),
+ sub1:(ls,i)=>{const a=R(3,10),b=R(1,a-1);return numEx(a,"−",b,i<ls.n/2?"mc":"num")},
+ sub2:(ls,i)=>{const a=R(11,18),b=R(a%10+1,9);return numEx(a,"−",b,i<ls.n/2?"mc":"num")},
+ sub10:(ls,i)=>{let a,b;if(i%2){a=R(3,9)*10;b=R(1,a/10-1)*10}else{a=R(21,99);b=R(1,Math.floor(a/10)-1)*10}const e=numEx(a,"−",b,i<4?"mc":"num");e.dots=false;return e},
+ subcol:()=>colSub(2),
+ dbl1:(ls,i)=>dhEx("d",R(1,10),i<ls.n/2?"mc":"num",i<ls.n/2),
+ dbl2:(ls,i)=>dhEx("d",pick([10,20,30,40,50,15,25,35,45,12,13,14,21,23,32,34,41,43]),i<3?"mc":"num",false),
+ half1:(ls,i)=>dhEx("h",2*R(1,10),i<ls.n/2?"mc":"num",i<ls.n/2),
+ half2:(ls,i)=>dhEx("h",pick([20,40,60,80,100,30,50,70,90,24,26,42,48,64,86,28,46,68]),i<3?"mc":"num",false),
+ dhmix:()=>Math.random()<.5?dhEx("d",R(2,25),"num",false):dhEx("h",2*R(2,25),"num",false),
+ chrono:ls=>{const k=pick(ls.ks),b=R(1,10),e=Math.random()<.5?numEx(k,"×",b,"num"):numEx(b,"×",k,"num");e.dots=false;e.sub="";return e},
+ pop:ls=>probEx(["+","−","×","+","−","×","d","h"].slice(0,6),true),
+ prob:ls=>probEx(ls.ops,false)};
 function buildMath(ls){if(ls.id==="rev"){const pool=LESSONS.filter(l=>S.done[dk(l)]);const src=pool.length?pool:LESSONS.slice(0,2);return Array.from({length:10},(_,i)=>{const l=pick(src);return GEN[l.gen](l,99)})}
  const q=[];if(ls.intro)q.push({t:"mintro",kind:ls.intro,k:ls.k});const seen=new Set();
  for(let i=0,g=0;i<ls.n&&g<200;g++){const e=GEN[ls.gen](ls,i);if(seen.has(e.it.de)&&g<150)continue;seen.add(e.it.de);q.push(e);i++}return q}
 function dotsEl(ex){const d=document.createElement("div");d.className="dots";const grp=(n,y)=>`<div class="grp">${'<span class="dot'+(y?" y":"")+'"></span>'.repeat(n)}</div>`;
+ const grpX=(n,x)=>`<div class="grp">${Array.from({length:n},(_,i)=>`<span class="dot${i>=n-x?" x":""}"></span>`).join("")}</div>`;
+ if(ex.kind==="d"){d.innerHTML=grp(ex.n)+"+"+grp(ex.n,1);$("ex").append(d);return}
+ if(ex.kind==="h"){d.innerHTML=grp(ex.n);$("ex").append(d);return}
+ if(ex.op==="−"){d.innerHTML=grpX(ex.a,ex.b);$("ex").append(d);return}
  d.innerHTML=ex.op==="+"?grp(ex.a)+"+"+grp(ex.b,1):Array.from({length:ex.a},(_,i)=>grp(ex.b,i%2)).join("");$("ex").append(d)}
 function keypad(onKey){const k=document.createElement("div");k.className="kp";
  k.innerHTML=[1,2,3,4,5,6,7,8,9,0].map(n=>`<button class="kk" data-k="${n}">${n}</button>`).join("")+`<button class="kk del" data-k="del">Effacer</button>`;
  k.querySelectorAll("button").forEach(b=>b.onclick=()=>{if(state==="answer")onKey(b.dataset.k)});$("ex").append(k);return k}
 function titleM(t){const r=document.createElement("div");r.className="titlerow";r.innerHTML=`<h2>${esc(t)}</h2>`+(canSpeak?`<button class="spk" aria-label="Écouter la consigne">${ic("spk",20)}</button>`:"");const b=r.querySelector(".spk");if(b)b.onclick=()=>speak(t);$("ex").append(r)}
-function rMnum(ex){const mc=ex.t==="mcnum";titleM(mc?"Choisis la bonne réponse":"Écris la réponse");if(ex.dots)dotsEl(ex);
- const q=document.createElement("div");q.className="numq";q.innerHTML=`<span>${ex.a} ${ex.op} ${ex.b} =</span><span class="ansbox" id="ab">${mc?"?":""}</span>`;$("ex").append(q);
+function rMnum(ex){const mc=ex.t==="mcnum";titleM(L.ls.chrono?"Vite ! Écris la réponse":mc?"Choisis la bonne réponse":"Écris la réponse");if(ex.dots)dotsEl(ex);
+ const q=document.createElement("div");q.className="numq";q.innerHTML=`<span>${esc(ex.label||ex.a+" "+ex.op+" "+ex.b+" =")}</span><span class="ansbox" id="ab">${mc?"?":""}</span>`;$("ex").append(q);
  if(mc){const c=new Set([ex.ans]);const cand=shuffle([ex.ans+1,ex.ans-1,ex.ans+2,ex.ans-2,ex.ans+10,ex.ans-10,ex.op==="×"?ex.a+ex.b:ex.a*ex.b,ex.ans+ex.a,ex.ans-ex.b]);for(const v of cand){if(v>0&&!c.has(v))c.add(v);if(c.size===4)break}
   const opts=shuffle([...c]),g=document.createElement("div");g.className="opts two";
   const btns=opts.map((v,i)=>{const b=document.createElement("button");b.className="opt big";b.textContent=v;b.onclick=()=>{if(state!=="answer")return;btns.forEach(x=>x.classList.remove("sel"));b.classList.add("sel");cur.ans=v;$("ab").textContent=v;setReady(true)};g.append(b);return b});
@@ -349,20 +396,29 @@ function rMnum(ex){const mc=ex.t==="mcnum";titleM(mc?"Choisis la bonne réponse"
  let v="";const upd=()=>{$("ab").textContent=v;setReady(v.length>0)};
  cur.onKey=k=>{if(k==="del")v=v.slice(0,-1);else if(v.length<3)v+=k;upd()};keypad(cur.onKey);
  cur.evaluate=()=>({ok:+v===ex.ans,sol:ex.sol,sub:ex.sub});cur.lock=()=>$("ex").querySelectorAll(".kk").forEach(b=>b.disabled=true)}
-function rCol(ex){titleM("Calcule en colonnes. Commence à droite !");const s=String(ex.ans),A=String(ex.a),B=String(ex.b),n=s.length;
+function rCol(ex){titleM("Calcule en colonnes. Commence à droite !");const A=String(ex.a),B=String(ex.b),n=Math.max(String(ex.ans).length,A.length),s=String(ex.ans).padStart(n,"0");
  const res=Array(n).fill(""),car=Array(n).fill("");let f={r:"r",i:n-1};const w=document.createElement("div");w.className="colw";w.style.setProperty("--n",n+1);$("ex").append(w);
- function draw(){let h='<div class="cc"></div>';for(let i=0;i<n;i++)h+=(i<n-1?`<div class="cc cr"><button class="cbox carry${f.r==="c"&&f.i===i?" f":""}" data-r="c" data-i="${i}" aria-label="retenue">${car[i]}</button></div>`:'<div class="cc cr"></div>');
+ function draw(){let h='<div class="cc"></div>';for(let i=0;i<n;i++)h+=(i<n-1&&ex.op==="+"?`<div class="cc cr"><button class="cbox carry${f.r==="c"&&f.i===i?" f":""}" data-r="c" data-i="${i}" aria-label="retenue">${car[i]}</button></div>`:'<div class="cc cr"></div>');
   h+='<div class="cc"></div>'+A.padStart(n," ").split("").map(d=>`<div class="cc">${d.trim()}</div>`).join("");
-  h+='<div class="cc op">+</div>'+B.padStart(n," ").split("").map(d=>`<div class="cc">${d.trim()}</div>`).join("");
+  h+=`<div class="cc op">${ex.op}</div>`+B.padStart(n," ").split("").map(d=>`<div class="cc">${d.trim()}</div>`).join("");
   h+='<div class="rule"></div><div class="cc"></div>'+res.map((d,i)=>`<div class="cc"><button class="cbox${f.r==="r"&&f.i===i?" f":""}" data-r="r" data-i="${i}" aria-label="chiffre ${i+1} du résultat">${d}</button></div>`).join("");
   w.innerHTML=h;w.querySelectorAll(".cbox").forEach(b=>b.onclick=()=>{if(state!=="answer")return;f={r:b.dataset.r,i:+b.dataset.i};draw()});setReady(res.every(x=>x!==""))}
  cur.onKey=k=>{const arr=f.r==="r"?res:car;if(k==="del"){if(arr[f.i]!=="")arr[f.i]="";else if(f.r==="r"&&f.i<n-1){f.i++;res[f.i]=""}}else{arr[f.i]=k;if(f.r==="r"&&f.i>0)f.i--;else if(f.r==="c")f={r:"r",i:f.i}}draw()};
  draw();keypad(cur.onKey);
  if(ex.carry){const p=document.createElement("p");p.className="hint";p.textContent="Les petites cases en pointillé servent à noter la retenue.";$("ex").append(p)}
  cur.evaluate=()=>({ok:res.join("")===s,sol:ex.sol,sub:ex.sub});cur.lock=()=>{w.querySelectorAll(".cbox").forEach(b=>b.disabled=true);$("ex").querySelectorAll(".kk").forEach(b=>b.disabled=true)}}
-function colStatic(a,b,carries){const s=String(a+b),n=s.length,A=String(a).padStart(n," "),B=String(b).padStart(n," ");
+function colStatic(a,b,carries,op="+"){const s=String(op==="+"?a+b:a-b),n=Math.max(s.length,String(a).length),A=String(a).padStart(n," "),B=String(b).padStart(n," ");
  let h=`<div class="colw" style="--n:${n+1}"><div class="cc"></div>`;for(let i=0;i<n;i++)h+=`<div class="cc cr" style="font-size:1.2rem;color:var(--bad-text)">${carries&&carries[i]||""}</div>`;
- h+='<div class="cc"></div>'+A.split("").map(d=>`<div class="cc">${d.trim()}</div>`).join("")+'<div class="cc op">+</div>'+B.split("").map(d=>`<div class="cc">${d.trim()}</div>`).join("")+'<div class="rule"></div><div class="cc"></div>'+s.split("").map(d=>`<div class="cc" style="color:var(--good-text)">${d}</div>`).join("")+"</div>";return h}
+ h+='<div class="cc"></div>'+A.split("").map(d=>`<div class="cc">${d.trim()}</div>`).join("")+`<div class="cc op">${op}</div>`+B.split("").map(d=>`<div class="cc">${d.trim()}</div>`).join("")+'<div class="rule"></div><div class="cc"></div>'+s.padStart(n," ").split("").map(d=>`<div class="cc" style="color:var(--good-text)">${d}</div>`).join("")+"</div>";return h}
+function rProb(ex){const pop=ex.t==="mpop";titleM(pop?"Quelle opération faut-il faire ?":"Résous le problème");
+ const d=document.createElement("div");d.className="story";d.innerHTML=`<p>${esc(ex.text)}</p>`+(canSpeak?`<button class="spk">${ic("spk",18)}Écouter</button>`:"");$("ex").append(d);const sb=d.querySelector(".spk");if(sb)sb.onclick=()=>speak(ex.text);speak(ex.text);
+ if(pop){const ops=[["+","plus"],["−","moins"],["×","fois"]],g=document.createElement("div");g.className="opts three";
+  const btns=ops.map(([o,w])=>{const b=document.createElement("button");b.className="opt big";b.innerHTML=`${o}<span style="font-size:.9rem;display:block">${w}</span>`;b.style.flexDirection="column";b.onclick=()=>{if(state!=="answer")return;btns.forEach(x=>x.classList.remove("sel"));b.classList.add("sel");cur.ans=o;setReady(true)};g.append(b);return b});
+  $("ex").append(g);cur.keys=btns;cur.evaluate=()=>({ok:cur.ans===ex.op,sol:ex.sol,sub:ex.sub});
+  cur.lock=()=>btns.forEach((b,i)=>{b.disabled=true;if(ops[i][0]===ex.op)b.classList.add("right");else if(ops[i][0]===cur.ans)b.classList.add("wrong")});return}
+ const q=document.createElement("div");q.className="numq";q.style.fontSize="1.8rem";q.innerHTML=`<span>Réponse :</span><span class="ansbox" id="ab"></span><span>${esc(ex.unit)}</span>`;$("ex").append(q);
+ let v="";cur.onKey=k=>{if(k==="del")v=v.slice(0,-1);else if(v.length<3)v+=k;$("ab").textContent=v;setReady(v.length>0)};keypad(cur.onKey);
+ cur.evaluate=()=>({ok:+v===ex.ans,sol:ex.sol,sub:"Calcul : "+ex.sub});cur.lock=()=>$("ex").querySelectorAll(".kk").forEach(b=>b.disabled=true)}
 function rMintro(ex){const K=ex.kind;let t="",h="",say="";
  if(K==="add1"){t="Additionner";h=`<div class="dots"><div class="grp">${'<span class="dot"></span>'.repeat(3)}</div>+<div class="grp">${'<span class="dot y"></span>'.repeat(2)}</div></div><div class="numq">3 + 2 = 5</div><ol class="steps"><li>Le signe + veut dire : on met ensemble.</li><li>3 points et 2 points, ça fait 5 points.</li><li>Tu peux compter les points pour t'aider.</li></ol>`;say="Le signe plus veut dire : on met ensemble. 3 points et 2 points, ça fait 5 points."}
  if(K==="add2"){t="Passer 10";h=`<div class="numq">8 + 5 = 13</div><ol class="steps"><li>8 + 2 = 10 : on complète jusqu'à 10.</li><li>Il reste 3 (car 5 = 2 + 3).</li><li>10 + 3 = 13.</li></ol>`;say="Astuce : on fait 10 d'abord. 8 plus 2 égale 10. Il reste 3. 10 plus 3 égale 13."}
@@ -370,6 +426,14 @@ function rMintro(ex){const K=ex.kind;let t="",h="",say="";
  if(K==="colr"){t="La retenue";h=colStatic(27,15,["1",""])+`<ol class="steps"><li>Unités : 7 + 5 = 12. C'est plus que 9 !</li><li>On écrit 2 en bas et on retient 1 en haut des dizaines.</li><li>Dizaines : 1 (la retenue) + 2 + 1 = 4.</li><li>Résultat : 42.</li></ol>`;say="Unités : 7 plus 5 égale 12. On écrit 2 et on retient 1 en haut des dizaines. Dizaines : 1 plus 2 plus 1 égale 4. Le résultat est 42."}
  if(K==="mul"){t="Le signe ×";h=`<div class="dots">${Array.from({length:3},(_,i)=>`<div class="grp">${('<span class="dot'+(i%2?" y":"")+'"></span>').repeat(4)}</div>`).join("")}</div><div class="numq">3 × 4 = 12</div><ol class="steps"><li>× se lit « fois ».</li><li>3 × 4, c'est 3 groupes de 4.</li><li>4 + 4 + 4 = 12.</li></ol>`;say="Le signe fois. 3 fois 4, c'est 3 groupes de 4. 4 plus 4 plus 4 égale 12."}
  if(K==="tab"){const k=ex.k;t="La table de "+k;h=`<div class="tabl">${Array.from({length:10},(_,i)=>`<span>${k} × ${i+1} = <b>${k*(i+1)}</b></span>`).join("")}</div><ol class="steps"><li>Lis la table à voix haute, deux fois.</li><li>Chaque ligne, c'est ${k} de plus que la ligne d'avant.</li></ol>`;say="La table de "+k+". "+Array.from({length:10},(_,i)=>k+" fois "+(i+1)+" égale "+k*(i+1)).join(". ")}
+ if(K==="sub"){t="Enlever";h=`<div class="dots"><div class="grp">${'<span class="dot"></span>'.repeat(5)}<span class="dot x"></span><span class="dot x"></span></div></div><div class="numq">7 − 2 = 5</div><ol class="steps"><li>Le signe − veut dire : on enlève.</li><li>J'ai 7 points, j'en barre 2.</li><li>Il en reste 5.</li></ol>`;say="Le signe moins veut dire : on enlève. J'ai 7 points, j'en barre 2. Il en reste 5."}
+ if(K==="sub2"){t="Passer par 10";h=`<div class="numq">13 − 5 = 8</div><ol class="steps"><li>13 − 3 = 10 : on descend jusqu'à 10.</li><li>Il reste à enlever 2 (car 5 = 3 + 2).</li><li>10 − 2 = 8.</li></ol>`;say="Astuce : on descend jusqu'à 10 d'abord. 13 moins 3 égale 10. Il reste à enlever 2. 10 moins 2 égale 8."}
+ if(K==="sub10"){t="Enlever des dizaines";h=`<div class="numq">45 − 20 = 25</div><ol class="steps"><li>20, c'est 2 dizaines.</li><li>45 a 4 dizaines. 4 − 2 = 2 dizaines.</li><li>Les unités ne changent pas : 5. Résultat : 25.</li></ol>`;say="20, c'est 2 dizaines. 45 a 4 dizaines. 4 moins 2 égale 2 dizaines. Les unités ne changent pas. Le résultat est 25."}
+ if(K==="subcol"){t="Soustraire en colonnes";h=colStatic(47,23,null,"−")+`<ol class="steps"><li>Le grand nombre en haut, le petit en bas.</li><li>Unités, à droite : 7 − 3 = 4.</li><li>Dizaines : 4 − 2 = 2.</li><li>Résultat : 24.</li></ol>`;say="Le grand nombre en haut. On commence à droite : 7 moins 3 égale 4. Puis les dizaines : 4 moins 2 égale 2. Le résultat est 24."}
+ if(K==="dbl"){t="Le double";h=`<div class="dots"><div class="grp">${'<span class="dot"></span>'.repeat(4)}</div>+<div class="grp">${'<span class="dot y"></span>'.repeat(4)}</div></div><div class="numq">Le double de 4 = 8</div><ol class="steps"><li>Le double, c'est 2 fois le même nombre.</li><li>4 + 4 = 8.</li><li>À apprendre par cœur : 1→2, 2→4, 3→6, 4→8, 5→10, 6→12, 7→14, 8→16, 9→18, 10→20.</li></ol>`;say="Le double, c'est 2 fois le même nombre. Le double de 4, c'est 4 plus 4, égale 8."}
+ if(K==="half"){t="La moitié";h=`<div class="dots"><div class="grp">${'<span class="dot"></span>'.repeat(5)}</div><div class="grp">${'<span class="dot y"></span>'.repeat(5)}</div></div><div class="numq">La moitié de 10 = 5</div><ol class="steps"><li>La moitié, c'est partager en 2 parts égales.</li><li>10, c'est 5 + 5. Donc la moitié de 10, c'est 5.</li><li>Astuce : la moitié, c'est le contraire du double.</li></ol>`;say="La moitié, c'est partager en 2 parts égales. 10, c'est 5 plus 5. Donc la moitié de 10, c'est 5. C'est le contraire du double."}
+ if(K==="chrono"){t="Défi par cœur";h=`<ol class="steps"><li>Pas de choix, pas de points : tu écris la réponse directement.</li><li>Essaie d'aller vite, mais juste !</li><li>Si tu ne sais pas, appuie sur « Je ne sais pas » : la question reviendra.</li></ol>`;say="Défi par cœur. Tu écris la réponse directement. Essaie d'aller vite, mais juste."}
+ if(K==="prob"){t="Les problèmes";h=`<ol class="steps"><li>Écoute ou lis l'histoire deux fois.</li><li>« gagne », « montent », « en tout » → on ajoute (+).</li><li>« mange », « s'envolent », « reste » → on enlève (−).</li><li>« dans chaque », « paquets de » → on multiplie (×).</li><li>« le double » → × 2, « la moitié » → on partage en 2.</li></ol>`;say="Écoute l'histoire deux fois. Gagne, montent, en tout : on ajoute. Mange, s'envolent, reste : on enlève. Dans chaque, paquets de : on multiplie. Le double : fois 2. La moitié : on partage en 2."}
  titleM(t);const d=document.createElement("div");d.className="intro";d.innerHTML=`<span class="tag">À savoir</span>${h}`+(canSpeak?`<button class="spk">${ic("spk",18)}Écouter</button>`:"");$("ex").append(d);const b=d.querySelector(".spk");if(b)b.onclick=()=>speak(say);
  $("skip").hidden=true;$("check").textContent="J'ai compris";setReady(true)}
 
@@ -409,12 +473,12 @@ function setReady(b){$("check").disabled=!b;if(cur)cur.ready=b}
 function title(t){const h=document.createElement("h2");h.textContent=t;$("ex").append(h)}
 function promptEl(text,lang,say){const d=document.createElement("div");d.className="prompt";d.innerHTML=`<span class="lang">${lang}</span><span class="txt">${esc(text)}</span>`+(say&&canSpeak?`<button class="spk" aria-label="Écouter">${ic("spk",20)}</button>`:"");const b=d.querySelector(".spk");if(b)b.onclick=()=>speak(text);$("ex").append(d);return d}
 function renderEx(){
- const ex=L.q[L.i];cur={ex,ready:false};state="answer";
+ const ex=L.q[L.i];cur={ex,ready:false,t0:Date.now()};state="answer";
  $("pfill").style.width=(L.i/L.q.length*100)+"%";$("hcount").textContent=L.hearts;
  $("combo").textContent=L.combo>=3?L.combo+" bonnes réponses d'affilée":"";
  $("foot").className="";$("fb").hidden=true;$("check").textContent="Vérifier";setReady(false);$("skip").hidden=ex.t==="match";$("check").hidden=ex.t==="match";
  $("lesson").querySelector(".hearts").hidden=C.type==="math";
- $("ex").innerHTML="";({intro:rIntro,mc:rMC,type:rType,match:rMatch,mnum:rMnum,mcnum:rMnum,mcol:rCol,mintro:rMintro})[ex.t](ex);
+ $("ex").innerHTML="";({intro:rIntro,mc:rMC,type:rType,match:rMatch,mnum:rMnum,mcnum:rMnum,mcol:rCol,mintro:rMintro,mprob:rProb,mpop:rProb})[ex.t](ex);
 }
 function rIntro(ex){const it=ex.it,c=core(it);title("Nouveau mot");
  let de=esc(c);const m=C.id==="de"&&c.match(/^(der|die|das) (.*)$/);if(m)de=`<span class="a-${m[1]}">${m[1]}</span> ${esc(m[2])}`;
@@ -464,7 +528,7 @@ function feedback(r){state="feedback";const ex=cur.ex;
  $("fbSol").textContent=r.ok&&!r.note?"":(r.sol||"");$("fbSub").textContent=r.ok&&!r.note?(r.sol?r.sol+" · "+r.sub:""):(r.sub||"");$("fbNote").textContent=r.note||"";
  $("check").textContent="Continuer";$("check").disabled=false;
  if(ex.t==="match")log("match",{unit:U.id,lesson:L.ls.id,rid:L.rid,errors:ex.err||0,n:ex.items.length});
- if(ex.t!=="match"){const it=ex.it,k=ek(it);log("answer",{unit:U.id,lesson:L.ls.id,rid:L.rid,item:it.de,fr:it.fr,ex:ex.t+(ex.dir?"-"+ex.dir:""),ok:!!r.ok,retry:!!ex.retry,skip:!!r.skip});
+ if(ex.t!=="match"){const it=ex.it,k=ek(it);log("answer",{unit:U.id,lesson:L.ls.id,rid:L.rid,item:it.de,fr:it.fr,ex:ex.t+(ex.dir?"-"+ex.dir:""),ok:!!r.ok,retry:!!ex.retry,skip:!!r.skip,ms:Date.now()-cur.t0});if(L.ls.chrono&&r.ok&&!r.note){r.note="En "+((Date.now()-cur.t0)/1000).toFixed(1).replace(".",",")+" s";$("fbNote").textContent=r.note}
   if(r.ok){L.combo++;if(!ex.retry)L.first++;if(S.errs[k])S.errs[k]--;speak(ex.say||core(it))}
   else{L.combo=0;L.hearts--;$("hcount").textContent=L.hearts;L.q.push({...ex,retry:true});S.errs[k]=(S.errs[k]||0)+1;L.missed.add(it)}
   save();tone(r.ok)}
@@ -537,8 +601,8 @@ async function renderDash(){show("dash");$("dash").innerHTML=`<div class="topbar
  const hard=[...wmap.values()].filter(o=>o.err>0).sort((x,y)=>y.err/y.n-x.err/x.n||y.err-x.err).slice(0,25).map(o=>[`<b>${esc(o.a.item)}</b>`,esc(o.a.fr),o.n,o.err,o.skip,`<span class="pill ${o.err/o.n>.5?"b":"m"}">${pct(o.err,o.n)}</span>`]);
  const easy=[...wmap.values()].filter(o=>o.err===0&&o.n>=2).length;
  // types d'exercice
- const EX={"mc-fd":"QCM français → langue","mc-df":"QCM langue → français","type":"Écrire le mot","mcnum":"Calcul : choisir la réponse","mnum":"Calcul : écrire la réponse","mcol":"Addition en colonnes"};
- const xrows=Object.keys(EX).map(k=>{const a=ans.filter(x=>x.ex===k);return[EX[k],a.length,pct(a.filter(x=>x.ok).length,a.length)]}).concat([["Paires (erreurs par exercice)",matches.length,matches.length?(matches.reduce((s,m)=>s+m.errors,0)/matches.length).toFixed(1)+" erreur(s)":"–"]]);
+ const EX={"mc-fd":"QCM français → langue","mc-df":"QCM langue → français","type":"Écrire le mot","mcnum":"Calcul : choisir la réponse","mnum":"Calcul : écrire la réponse","mcol":"Calcul en colonnes","mprob":"Problème : calculer","mpop":"Problème : choisir l'opération"};
+ const avgT=a=>{const t=a.filter(x=>x.ok&&x.ms).map(x=>x.ms);return t.length?(t.reduce((p,q)=>p+q,0)/t.length/1000).toFixed(1).replace(".",",")+" s":"–"};const xrows=Object.keys(EX).map(k=>{const a=ans.filter(x=>x.ex===k);return[EX[k],a.length,pct(a.filter(x=>x.ok).length,a.length),avgT(a)]}).filter(r=>r[1]).concat(matches.length?[["Paires (erreurs par exercice)",matches.length,matches.length?(matches.reduce((s,m)=>s+m.errors,0)/matches.length).toFixed(1)+" erreur(s)":"–","–"]]:[]);
  // activité récente
  const LBL={visit:"Ouvre le site",start:"Commence",finish:"Termine",fail:"Échoue (plus de cœurs)",quit:"Abandonne"};
  const recent=ev.filter(e=>e.type!=="answer"&&e.type!=="match").slice(-40).reverse().map(e=>{const st=starts.find(s=>s.rid===e.rid);const lab=e.label||(st&&st.label)||"";
@@ -552,7 +616,7 @@ async function renderDash(){show("dash");$("dash").innerHTML=`<div class="topbar
  <section class="dsec"><h2>Par jour</h2><p class="note">Les 21 derniers jours avec de l'activité.</p>${tbl([["Jour"],["Visites","n"],["Commencées","n"],["Terminées","n"],["Réponses","n"],["Justes","n"]],drows)}</section>
  <section class="dsec"><h2>Par leçon</h2>${tbl([["Chapitre"],["Leçon"],["Commencée","n"],["Terminée","n"],["Échouée","n"],["Abandonnée","n"],["Meilleure","n"],["Moyenne","n"]],lrows)}</section>
  <section class="dsec"><h2>Les plus difficiles</h2><p class="note">Mots ou calculs classés par taux d'erreur. ${easy} vu(s) au moins 2 fois sans aucune erreur.</p>${tbl([["Mot / calcul"],["Réponse"],["Vu","n"],["Erreurs","n"],["Je ne sais pas","n"],["Taux d'erreur","n"]],hard)}</section>
- <section class="dsec"><h2>Par type d'exercice</h2>${tbl([["Exercice"],["Réponses","n"],["Justes","n"]],xrows)}</section>
+ <section class="dsec"><h2>Par type d'exercice</h2>${tbl([["Exercice"],["Réponses","n"],["Justes","n"],["Temps moyen (juste)","n"]],xrows)}</section>
  <section class="dsec"><h2>Activité récente</h2>${tbl([["Quand"],["Quoi"],["Leçon"],["Résultat"]],recent)}</section>`)}
 
 (async()=>{let saved=null;try{saved=JSON.parse(localStorage.getItem("revision-me")||"null")}catch(e){}
