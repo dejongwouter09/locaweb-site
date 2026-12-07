@@ -32,7 +32,7 @@ async function pipeline(commands) {
   if (!url || !token) throw err('Base de données non configurée', 503);
   const base = `revision:${process.env.VERCEL_ENV || 'dev'}:`;
   const cmds = commands.map(([c, key, ...rest]) => [c, base + key, ...rest.map(String)]);
-  const res = await fetch(url.replace(/\/$/, '') + '/pipeline', {
+  const res = await fetch(url.trim().replace(/\/$/, '') + '/pipeline', {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify(cmds),
@@ -58,7 +58,8 @@ export default async function handler(req, res) {
       const out = { configured: !!(url && token), env: process.env.VERCEL_ENV || 'dev', vars: Object.keys(process.env).filter((k) => /REDIS|KV_/.test(k)) };
       try { const r = await pipeline(STUDENTS.flatMap((u) => [['LLEN', eventsKey(u)], ['EXISTS', `progress:${u}`]]));
         out.storage = 'ok'; out.students = Object.fromEntries(STUDENTS.map((u, i) => [u, { events: r[2 * i], progressSaved: !!r[2 * i + 1] }])); }
-      catch (e) { out.storage = 'error: ' + e.message; }
+      catch (e) { out.storage = 'error: ' + e.message; out.cause = e.cause ? String(e.cause.code || e.cause.message || e.cause) : null;
+        try { out.host = new URL(url).hostname.replace(/^[^.]+/, '***'); } catch (x) { out.host = 'URL illisible'; } }
       return json(res, out);
     }
     if (req.method !== 'POST') throw err('POST attendu', 405);
