@@ -302,9 +302,18 @@ const ic=(n,s=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hid
 const API="/api/revision",SID=Math.random().toString(36).slice(2,10);
 let ME=null,S=null,saveT=null;
 const fresh=()=>({xp:0,streak:0,last:null,done:{},errs:{},sound:true});
+/* progression : fusion serveur + ce téléphone (on garde le meilleur de chaque), puis envoi au serveur */
+function mergeProg(a,b){if(!a)return b;if(!b)return a;const o={...fresh(),...a,...b};o.xp=Math.max(a.xp||0,b.xp||0);
+ o.done={...(a.done||{})};for(const[k,v]of Object.entries(b.done||{}))o.done[k]=Math.max(o.done[k]||0,v);
+ o.errs={...(a.errs||{})};for(const[k,v]of Object.entries(b.errs||{}))o.errs[k]=Math.max(o.errs[k]||0,v);
+ const la=a.last||"",lb=b.last||"";const st=la>=lb?a:b;o.last=st.last;o.streak=st.streak||0;
+ const da=a.daily,db=b.daily;o.daily=da&&db&&da.d===db.d?{d:da.d,s:Math.max(da.s||0,db.s||0),done:!!(da.done||db.done)}:(da&&db?(da.d>db.d?da:db):da||db);
+ o.sound=b.sound!==undefined?b.sound:a.sound;return o}
 function loadProgress(server){S=fresh();let local=null;try{local=JSON.parse(localStorage.getItem("revision-prog:"+ME.user)||"null")}catch(e){}
- const best=[server,local].filter(Boolean).sort((a,b)=>(b.xp||0)-(a.xp||0))[0];if(best)Object.assign(S,best)}
-const save=()=>{try{localStorage.setItem("revision-prog:"+ME.user,JSON.stringify(S))}catch(e){}clearTimeout(saveT);saveT=setTimeout(()=>api({action:"save",progress:S}).catch(()=>{}),1200)};
+ Object.assign(S,mergeProg(server,local)||{})}
+let dirty=false;
+function saveNow(keep){if(!ME||!S||!dirty)return;dirty=false;clearTimeout(saveT);fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"save",name:ME.name,pw:ME.pw,progress:S}),keepalive:!!keep}).then(r=>{if(!r.ok)dirty=true}).catch(()=>{dirty=true})}
+const save=()=>{try{localStorage.setItem("revision-prog:"+ME.user,JSON.stringify(S))}catch(e){}dirty=true;clearTimeout(saveT);saveT=setTimeout(()=>saveNow(false),800)};
 async function api(body){let r;try{r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...body,name:ME?ME.name:body.name,pw:ME?ME.pw:body.pw})})}catch(e){throw Object.assign(new Error("pas de réponse du serveur"),{status:0})}
  if(!r.ok){const e=await r.json().catch(()=>({}));throw Object.assign(new Error(e.error||"Erreur"),{status:r.status})}return r.status===204?null:r.json()}
 const QUEUE=[];let flushT=null;
@@ -317,7 +326,8 @@ function flush(){if(!QUEUE.length||!ME)return;const events=QUEUE.splice(0,400),w
  fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"log",name:who.name,pw:who.pw,events}),keepalive:true})
   .then(r=>{if(!r.ok)throw 0;if(ME===who){keepQ();if(QUEUE.length)setTimeout(flush,500)}})
   .catch(()=>{if(ME===who){QUEUE.unshift(...events);keepQ()}})}
-addEventListener("pagehide",flush);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flush()});
+addEventListener("pagehide",()=>{flush();saveNow(true)});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){flush();saveNow(true)}});
+setInterval(()=>{if(dirty)saveNow(false);if(QUEUE.length)flush()},30000);
 const day=o=>{const d=new Date();d.setDate(d.getDate()-o);return d.toLocaleDateString("sv")};
 const streakNow=()=>(S.last===day(0)||S.last===day(1))?S.streak:0;
 function bumpStreak(){if(S.last===day(0))return;S.streak=S.last===day(1)?S.streak+1:1;S.last=day(0)}
@@ -592,7 +602,7 @@ function startTimer(){clearInterval(TM);const t=$("timer");if(!ME||!ME.dailyMin)
   drawTimer()},1000)}
 function stopTimer(){clearInterval(TM);$("timer").hidden=true;document.body.classList.remove("timed")}
 /* connexion */
-function logout(){stopTimer();flush();if(ME&&S){clearTimeout(saveT);api({action:"save",progress:S}).catch(()=>{})}try{localStorage.removeItem("revision-me")}catch(e){}ME=null;$("lp").value="";show("login")}
+function logout(){stopTimer();flush();if(ME&&S){dirty=true;saveNow(true)}try{localStorage.removeItem("revision-me")}catch(e){}ME=null;$("lp").value="";show("login")}
 async function doLogin(name,pw){const r=await api({action:"login",name,pw});ME={name,pw,user:r.user,role:r.role,display:r.display,courses:r.courses,dailyMin:r.dailyMin||0};
  try{localStorage.setItem("revision-me",JSON.stringify({name,pw}))}catch(e){}loadProgress(r.progress);QUEUE.length=0;loadQ();log("visit",{w:innerWidth});startTimer();if(r.storage===false)console.warn("base indisponible : données gardées dans ce navigateur");save();renderHome();show("home")}
 $("lf").addEventListener("submit",async e=>{e.preventDefault();const n=$("ln").value.trim(),p=$("lp").value.trim();$("lerr").hidden=true;
@@ -611,6 +621,12 @@ const mins=s=>s>=60?Math.round(s/60)+" min":s+" s";
 function unitName(id){for(const c of COURSES)for(const u of c.units)if(u.id===id)return c.tag+" · "+u.title;return id}
 function tbl(head,rows){return `<div class="tw"><table class="tbl"><thead><tr>${head.map(h=>`<th class="${h[1]||""}">${h[0]}</th>`).join("")}</tr></thead><tbody>${rows.length?rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${head[i][1]||""}">${c}</td>`).join("")}</tr>`).join(""):`<tr><td colspan="${head.length}">Rien pour l'instant.</td></tr>`}</tbody></table></div>`}
 let DSTU=null;
+const COURSES_OF={mikael:["de","en"],elin:["math"]};
+function progRows(pr,who){const done=(pr&&pr.done)||{},keep=[C,U],rows=[];
+ for(const c of COURSES.filter(c=>!COURSES_OF[who]||COURSES_OF[who].includes(c.id)))for(const u of c.units){setUnit(c,u);
+  const ls=LESSONS,ok=ls.filter(l=>done[u.id+":"+l.id]),stars=ok.reduce((s,l)=>s+done[u.id+":"+l.id],0),lastOk=[...ls].reverse().find(l=>done[u.id+":"+l.id]);
+  rows.push([esc(c.tag+" · "+u.title),`${ok.length} / ${ls.length} <span class="pill ${ok.length===ls.length?"g":ok.length?"m":"b"}">${Math.round(ok.length/ls.length*100)} %</span>`,stars+" / "+ls.length*3,lastOk?esc(lastOk.label):"–"])}
+ if(keep[0])setUnit(keep[0],keep[1]);return rows}
 async function renderDash(){show("dash");$("dash").innerHTML=`<div class="topbar"><button class="back" id="dBack">${ic("back",20)}Accueil</button><button class="linkbtn" id="dRef">Actualiser</button></div><h1>Statistiques</h1><p class="sub">Chargement…</p>`;
  $("dBack").onclick=()=>{renderHome();show("home")};$("dRef").onclick=renderDash;
  let r;try{r=await api({action:"stats",student:DSTU})}catch(e){$("dash").querySelector(".sub").textContent="Impossible de charger les statistiques : "+e.message;return}
@@ -650,6 +666,7 @@ async function renderDash(){show("dash");$("dash").innerHTML=`<div class="topbar
  $("dash").querySelectorAll(".stu button").forEach(b=>b.onclick=()=>{DSTU=b.dataset.s;renderDash()});
  $("dash").insertAdjacentHTML("beforeend",`
  <div class="kpis">${by("goal").length||by("time").length?kpi(new Set(by("goal").map(e=>e.day)).size+" / "+new Set(by("time").map(e=>e.day)).size,"jours avec le minuteur fini (sur jours commencés)"):""}${kpi(daysW.size+" / 7","jours actifs cette semaine")}${kpi(visits.length,"fois sur le site")}${kpi(days.size,"jours actifs au total")}${kpi(starts.length,"leçons commencées")}${kpi(fins.length,"leçons terminées")}${kpi(aband.length,"commencées sans finir")}${kpi(fails.length,"échouées (plus de cœurs)")}${kpi(ans.length,"réponses données")}${kpi(pct(ok,ans.length),"réponses justes")}${kpi(pct(firstOk,first.length),"justes du premier coup")}${kpi(ans.filter(a=>a.skip).length,"« Je ne sais pas »")}${kpi(mins(secs),"temps en leçon")}${kpi(r.progress?r.progress.xp+" XP":"0 XP","XP total")}${kpi(r.progress&&r.progress.streak?r.progress.streak+" j":"–","série de jours")}</div>
+ <section class="dsec"><h2>Avancée</h2><p class="note">Leçons réussies par chapitre (progression sauvegardée, la même sur tous ses appareils).</p>${tbl([["Chapitre"],["Leçons réussies","n"],["Étoiles","n"],["Dernière réussie"]],progRows(r.progress,r.studentId))}</section>
  <section class="dsec"><h2>Par semaine</h2><p class="note">Semaine qui commence le lundi indiqué.</p>${tbl([["Semaine"],["Jours","n"],["Visites","n"],["Commencées","n"],["Terminées","n"],["Abandonnées","n"],["Réponses","n"],["Justes","n"],["Temps","n"]],wrows)}</section>
  <section class="dsec"><h2>Par jour</h2><p class="note">Les 21 derniers jours avec de l'activité.</p>${tbl([["Jour"],["Visites","n"],["Commencées","n"],["Terminées","n"],["Réponses","n"],["Justes","n"],["Minuteur","n"]],drows)}</section>
  <section class="dsec"><h2>Par leçon</h2>${tbl([["Chapitre"],["Leçon"],["Commencée","n"],["Terminée","n"],["Échouée","n"],["Abandonnée","n"],["Meilleure","n"],["Moyenne","n"]],lrows)}</section>
