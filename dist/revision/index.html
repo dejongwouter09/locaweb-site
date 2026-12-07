@@ -308,8 +308,15 @@ const save=()=>{try{localStorage.setItem("revision-prog:"+ME.user,JSON.stringify
 async function api(body){let r;try{r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...body,name:ME?ME.name:body.name,pw:ME?ME.pw:body.pw})})}catch(e){throw Object.assign(new Error("pas de réponse du serveur"),{status:0})}
  if(!r.ok){const e=await r.json().catch(()=>({}));throw Object.assign(new Error(e.error||"Erreur"),{status:r.status})}return r.status===204?null:r.json()}
 const QUEUE=[];let flushT=null;
-function log(type,data={}){if(!ME||ME.role!=="student")return;QUEUE.push({type,ts:Date.now(),sid:SID,...data});clearTimeout(flushT);flushT=setTimeout(flush,2000)}
-function flush(){if(!QUEUE.length||!ME)return;const events=QUEUE.splice(0);fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"log",name:ME.name,pw:ME.pw,events}),keepalive:true}).then(r=>{if(!r.ok)QUEUE.unshift(...events)}).catch(()=>QUEUE.unshift(...events))}
+function log(type,data={}){if(!ME||ME.role!=="student")return;QUEUE.push({type,ts:Date.now(),sid:SID,...data});keepQ();clearTimeout(flushT);flushT=setTimeout(flush,2000)}
+/* les événements non envoyés restent dans ce navigateur et repartent dès que la base répond */
+const qKey=()=>"revision-q:"+ME.user;
+function keepQ(){try{localStorage.setItem(qKey(),JSON.stringify(QUEUE.slice(-3000)))}catch(e){}}
+function loadQ(){try{const q=JSON.parse(localStorage.getItem(qKey())||"[]");if(q.length)QUEUE.unshift(...q)}catch(e){}}
+function flush(){if(!QUEUE.length||!ME)return;const events=QUEUE.splice(0,400),who=ME;keepQ();
+ fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"log",name:who.name,pw:who.pw,events}),keepalive:true})
+  .then(r=>{if(!r.ok)throw 0;if(ME===who){keepQ();if(QUEUE.length)setTimeout(flush,500)}})
+  .catch(()=>{if(ME===who){QUEUE.unshift(...events);keepQ()}})}
 addEventListener("pagehide",flush);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flush()});
 const day=o=>{const d=new Date();d.setDate(d.getDate()-o);return d.toLocaleDateString("sv")};
 const streakNow=()=>(S.last===day(0)||S.last===day(1))?S.streak:0;
@@ -587,7 +594,7 @@ function stopTimer(){clearInterval(TM);$("timer").hidden=true;document.body.clas
 /* connexion */
 function logout(){stopTimer();flush();if(ME&&S){clearTimeout(saveT);api({action:"save",progress:S}).catch(()=>{})}try{localStorage.removeItem("revision-me")}catch(e){}ME=null;$("lp").value="";show("login")}
 async function doLogin(name,pw){const r=await api({action:"login",name,pw});ME={name,pw,user:r.user,role:r.role,display:r.display,courses:r.courses,dailyMin:r.dailyMin||0};
- try{localStorage.setItem("revision-me",JSON.stringify({name,pw}))}catch(e){}loadProgress(r.progress);log("visit",{w:innerWidth});startTimer();renderHome();show("home")}
+ try{localStorage.setItem("revision-me",JSON.stringify({name,pw}))}catch(e){}loadProgress(r.progress);QUEUE.length=0;loadQ();log("visit",{w:innerWidth});startTimer();if(r.storage===false)console.warn("base indisponible : données gardées dans ce navigateur");save();renderHome();show("home")}
 $("lf").addEventListener("submit",async e=>{e.preventDefault();const n=$("ln").value.trim(),p=$("lp").value.trim();$("lerr").hidden=true;
  if(!n||!p){$("lerr").textContent="Écris ton prénom et ton mot de passe.";$("lerr").hidden=false;return}
  $("lbtn").disabled=true;$("lbtn").textContent="Connexion…";
