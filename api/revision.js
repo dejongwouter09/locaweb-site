@@ -52,6 +52,15 @@ function json(res, obj) {
 
 export default async function handler(req, res) {
   try {
+    if (req.method === 'GET') {
+      // Diagnostic sans données personnelles : la base répond-elle, et combien d'événements par élève ?
+      const { url, token } = credentials();
+      const out = { configured: !!(url && token), env: process.env.VERCEL_ENV || 'dev', vars: Object.keys(process.env).filter((k) => /REDIS|KV_/.test(k)) };
+      try { const r = await pipeline(STUDENTS.flatMap((u) => [['LLEN', eventsKey(u)], ['EXISTS', `progress:${u}`]]));
+        out.storage = 'ok'; out.students = Object.fromEntries(STUDENTS.map((u, i) => [u, { events: r[2 * i], progressSaved: !!r[2 * i + 1] }])); }
+      catch (e) { out.storage = 'error: ' + e.message; }
+      return json(res, out);
+    }
     if (req.method !== 'POST') throw err('POST attendu', 405);
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
     const me = auth(body);
