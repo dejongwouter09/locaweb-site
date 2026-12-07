@@ -5,12 +5,15 @@ import { credentials, fail } from '../lib/relay.js';
 
 // Comptes fixes : le mot de passe ne peut pas être changé depuis le site. Seule l'empreinte est stockée ici.
 const USERS = {
-  mikael: { role: 'student', display: 'Mikael', hash: '8219bc3083b87e57c41206024d6e876f00fe36db5a08f005c7e54a9360ff3556' },
+  mikael: { role: 'student', display: 'Mikael', courses: ['de', 'en'], hash: '8219bc3083b87e57c41206024d6e876f00fe36db5a08f005c7e54a9360ff3556' },
+  elin: { role: 'student', display: 'Elin', courses: ['math'], hash: '8219bc3083b87e57c41206024d6e876f00fe36db5a08f005c7e54a9360ff3556' },
   wouter: { role: 'teacher', display: 'Wouter', hash: 'c2462cbfe702fa2cdceb6d8279634226bd6c0ed69078e65bd6cac9e019fe848f' },
 };
-const STUDENT = 'mikael';
+const STUDENTS = Object.keys(USERS).filter((k) => USERS[k].role === 'student');
+// Mikael était le seul élève au début : son journal garde l'ancienne clé « events ».
+const eventsKey = (user) => (user === 'mikael' ? 'events' : `events:${user}`);
 // Orthographes acceptées pour le prénom (sans accents ni majuscules).
-const ALIASES = { mikael: 'mikael', michael: 'mikael', mickael: 'mikael', mikail: 'mikael', wouter: 'wouter' };
+const ALIASES = { mikael: 'mikael', michael: 'mikael', mickael: 'mikael', mikail: 'mikael', elin: 'elin', eline: 'elin', wouter: 'wouter' };
 const MAX_EVENTS = 50000;
 
 const hash = (pw) => createHash('sha256').update('revision-locaweb:' + String(pw)).digest('hex');
@@ -58,7 +61,7 @@ export default async function handler(req, res) {
       let progress = null, storage = true;
       try { const [prog] = await pipeline([['GET', `progress:${me.user}`]]); progress = prog ? JSON.parse(prog) : null; }
       catch (e) { storage = false; console.error('revision login storage', e.message); }
-      return json(res, { user: me.user, role: me.role, display: me.display, progress, storage });
+      return json(res, { user: me.user, role: me.role, display: me.display, courses: me.courses || null, progress, storage });
     }
 
     if (body.action === 'save') {
@@ -74,7 +77,8 @@ export default async function handler(req, res) {
       const events = Array.isArray(body.events) ? body.events.slice(0, 500) : [];
       if (me.role === 'student' && events.length) {
         const rows = events.map((e) => JSON.stringify({ ...e, user: me.user, at: Date.now() })).filter((t) => t.length < 4000);
-        await pipeline([['RPUSH', 'events', ...rows], ['LTRIM', 'events', -MAX_EVENTS, -1]]);
+        const key = eventsKey(me.user);
+        await pipeline([['RPUSH', key, ...rows], ['LTRIM', key, -MAX_EVENTS, -1]]);
       }
       res.statusCode = 204;
       return res.end();
@@ -82,8 +86,13 @@ export default async function handler(req, res) {
 
     if (body.action === 'stats') {
       if (me.role !== 'teacher') throw err('Réservé au prof', 403);
-      const [rows, prog] = await pipeline([['LRANGE', 'events', 0, -1], ['GET', `progress:${STUDENT}`]]);
-      return json(res, { student: USERS[STUDENT].display, events: (rows || []).map((r) => JSON.parse(r)), progress: prog ? JSON.parse(prog) : null });
+      const who = STUDENTS.includes(body.student) ? body.student : STUDENTS[0];
+      const [rows, prog] = await pipeline([['LRANGE', eventsKey(who), 0, -1], ['GET', `progress:${who}`]]);
+      return json(res, {
+        student: USERS[who].display, studentId: who,
+        students: STUDENTS.map((id) => ({ id, display: USERS[id].display })),
+        events: (rows || []).map((r) => JSON.parse(r)), progress: prog ? JSON.parse(prog) : null,
+      });
     }
 
     throw err('Action inconnue', 400);

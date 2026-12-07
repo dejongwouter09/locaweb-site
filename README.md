@@ -17,7 +17,7 @@ Chaque téléphone fait environ une demande toutes les 0,7 s.
 ## Révisions (locaweb.ch/revision)
 
 Page séparée du jeu (aucun lien entre les deux) : `dist/revision/index.html`, cours de vocabulaire allemand et anglais.
-Connexion par `api/revision.js` (comptes fixes : l'élève Mikael et le prof Wouter, mots de passe non modifiables depuis le site).
+Connexion par `api/revision.js` (comptes fixes : les élèves Mikael (langues) et Elin (maths 5P), le prof Wouter ; mots de passe non modifiables depuis le site).
 L'activité de l'élève (visites, leçons commencées / terminées / abandonnées, chaque réponse) et sa progression sont gardées
 dans le même Upstash Redis, sous les clés `revision:…`, sans expiration. Le prof voit les statistiques après connexion.
 Ajouter un chapitre : copier un bloc `{ id, title, known, cats }` dans `COURSES` en haut du script de la page.
