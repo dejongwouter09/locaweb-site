@@ -6,7 +6,7 @@ import { credentials, fail } from '../lib/relay.js';
 // Comptes fixes : le mot de passe ne peut pas être changé depuis le site. Seule l'empreinte est stockée ici.
 const USERS = {
   mikael: { role: 'student', display: 'Mikael', courses: ['de', 'en'], hash: '8219bc3083b87e57c41206024d6e876f00fe36db5a08f005c7e54a9360ff3556' },
-  elin: { role: 'student', display: 'Elin', courses: ['math'], hash: '8219bc3083b87e57c41206024d6e876f00fe36db5a08f005c7e54a9360ff3556' },
+  elin: { role: 'student', display: 'Elin', courses: ['math'], dailyMin: 20, hash: '8219bc3083b87e57c41206024d6e876f00fe36db5a08f005c7e54a9360ff3556' },
   wouter: { role: 'teacher', display: 'Wouter', hash: 'c2462cbfe702fa2cdceb6d8279634226bd6c0ed69078e65bd6cac9e019fe848f' },
 };
 const STUDENTS = Object.keys(USERS).filter((k) => USERS[k].role === 'student');
@@ -61,7 +61,7 @@ export default async function handler(req, res) {
       let progress = null, storage = true;
       try { const [prog] = await pipeline([['GET', `progress:${me.user}`]]); progress = prog ? JSON.parse(prog) : null; }
       catch (e) { storage = false; console.error('revision login storage', e.message); }
-      return json(res, { user: me.user, role: me.role, display: me.display, courses: me.courses || null, progress, storage });
+      return json(res, { user: me.user, role: me.role, display: me.display, courses: me.courses || null, dailyMin: me.dailyMin || 0, progress, storage });
     }
 
     if (body.action === 'save') {
