@@ -9,15 +9,18 @@ const USERS = {
   wouter: { role: 'teacher', display: 'Wouter', hash: 'c2462cbfe702fa2cdceb6d8279634226bd6c0ed69078e65bd6cac9e019fe848f' },
 };
 const STUDENT = 'mikael';
+// Orthographes acceptées pour le prénom (sans accents ni majuscules).
+const ALIASES = { mikael: 'mikael', michael: 'mikael', mickael: 'mikael', mikail: 'mikael', wouter: 'wouter' };
 const MAX_EVENTS = 50000;
 
 const hash = (pw) => createHash('sha256').update('revision-locaweb:' + String(pw)).digest('hex');
 const err = (msg, status) => Object.assign(new Error(msg), { status });
 
 function auth(body) {
-  const user = String(body.name || '').trim().toLowerCase();
-  const u = USERS[user];
-  if (!u || hash(body.pw) !== u.hash) throw err('Mauvais prénom ou mot de passe', 401);
+  const raw = String(body.name || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const user = ALIASES[raw];
+  const u = user && USERS[user];
+  if (!u || hash(String(body.pw || '').trim()) !== u.hash) throw err('Mauvais prénom ou mot de passe', 401);
   return { user, ...u };
 }
 
@@ -51,8 +54,11 @@ export default async function handler(req, res) {
     const me = auth(body);
 
     if (body.action === 'login') {
-      const [prog] = await pipeline([['GET', `progress:${me.user}`]]);
-      return json(res, { user: me.user, role: me.role, display: me.display, progress: prog ? JSON.parse(prog) : null });
+      // La connexion ne dépend pas de la base : si elle ne répond pas, on entre quand même (sans progression enregistrée).
+      let progress = null, storage = true;
+      try { const [prog] = await pipeline([['GET', `progress:${me.user}`]]); progress = prog ? JSON.parse(prog) : null; }
+      catch (e) { storage = false; console.error('revision login storage', e.message); }
+      return json(res, { user: me.user, role: me.role, display: me.display, progress, storage });
     }
 
     if (body.action === 'save') {

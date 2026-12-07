@@ -235,7 +235,7 @@ const fresh=()=>({xp:0,streak:0,last:null,done:{},errs:{},sound:true});
 function loadProgress(server){S=fresh();let local=null;try{local=JSON.parse(localStorage.getItem("revision-prog:"+ME.user)||"null")}catch(e){}
  const best=[server,local].filter(Boolean).sort((a,b)=>(b.xp||0)-(a.xp||0))[0];if(best)Object.assign(S,best)}
 const save=()=>{try{localStorage.setItem("revision-prog:"+ME.user,JSON.stringify(S))}catch(e){}clearTimeout(saveT);saveT=setTimeout(()=>api({action:"save",progress:S}).catch(()=>{}),1200)};
-async function api(body){const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...body,name:ME?ME.name:body.name,pw:ME?ME.pw:body.pw})});
+async function api(body){let r;try{r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...body,name:ME?ME.name:body.name,pw:ME?ME.pw:body.pw})})}catch(e){throw Object.assign(new Error("pas de réponse du serveur"),{status:0})}
  if(!r.ok){const e=await r.json().catch(()=>({}));throw Object.assign(new Error(e.error||"Erreur"),{status:r.status})}return r.status===204?null:r.json()}
 const QUEUE=[];let flushT=null;
 function log(type,data={}){if(!ME||ME.role!=="student")return;QUEUE.push({type,ts:Date.now(),sid:SID,...data});clearTimeout(flushT);flushT=setTimeout(flush,2000)}
@@ -396,7 +396,7 @@ async function doLogin(name,pw){const r=await api({action:"login",name,pw});ME={
 $("lf").addEventListener("submit",async e=>{e.preventDefault();const n=$("ln").value.trim(),p=$("lp").value.trim();$("lerr").hidden=true;
  if(!n||!p){$("lerr").textContent="Écris ton prénom et ton mot de passe.";$("lerr").hidden=false;return}
  $("lbtn").disabled=true;$("lbtn").textContent="Connexion…";
- try{await doLogin(n,p)}catch(err){$("lerr").textContent=err.status===401?"Mauvais prénom ou mot de passe.":"Connexion impossible. Vérifie Internet et réessaie.";$("lerr").hidden=false;$("lp").value="";$("lp").focus()}
+ try{await doLogin(n,p)}catch(err){$("lerr").textContent=err.status===401?"Mauvais prénom ou mot de passe.":"Connexion impossible ("+(err.status||"réseau")+" : "+err.message+"). Vérifie Internet et réessaie.";$("lerr").hidden=false;$("lp").value="";$("lp").focus()}
  $("lbtn").disabled=false;$("lbtn").textContent="Se connecter"});
 
 /* statistiques (prof) */
