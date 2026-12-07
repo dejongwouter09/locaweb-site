@@ -175,11 +175,29 @@ h1{font:700 2rem var(--display);margin:0;text-wrap:balance}
 .stu{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
 .stu button{font:800 .9rem var(--body);border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer}
 .stu button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.timer{position:fixed;left:0;right:0;top:0;z-index:20;background:var(--bad);color:#fff;font:700 1rem var(--display);display:flex;justify-content:center;align-items:center;gap:8px;padding-block:calc(6px + env(safe-area-inset-top,0px)) 6px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));font-variant-numeric:tabular-nums}
+.timer b{font-size:1.25rem}
+.timer.done{background:var(--good)}
+body.timed{padding-top:40px}
+@media (max-width:480px){
+ .ex{gap:14px}.ex h2{font-size:1.25rem}
+ .numq{font-size:2.1rem;gap:8px}.ansbox{min-width:68px;height:56px}
+ .opt.big{font-size:1.5rem;padding:10px}
+ .grp{max-width:110px;gap:5px;padding:6px}.dot{width:15px;height:15px}
+ .colw{grid-template-columns:repeat(var(--n),48px);font-size:2rem}.cbox{width:46px;height:52px}.cc{height:48px}
+ .kp{gap:6px}.kk{height:50px;font-size:1.35rem}
+ .story p{font-size:1.1rem}
+ .intro{padding:18px 14px}.intro .de{font-size:1.7rem}
+ .tabl{font-size:1.05rem;gap:4px 14px}
+ #foot{padding-block:10px calc(12px + env(safe-area-inset-bottom,0px))}
+ .btn{padding:12px 14px;font-size:.85rem}
+}
 @media (prefers-reduced-motion:reduce){.pbar i{transition:none}.shake{animation:none}}
 </style>
 
 </head>
 <body>
+<div id="timer" class="timer" hidden role="timer"></div>
 <main id="login" class="col"><form class="login" id="lf" novalidate>
   <h1>Révisions</h1><p class="sub" style="margin:0">Connecte-toi avec ton prénom et ton mot de passe.</p>
   <label for="ln">Prénom</label><input id="ln" class="inp" autocomplete="username" autocapitalize="words">
@@ -376,7 +394,7 @@ const GEN={
 function buildMath(ls){if(ls.id==="rev"){const pool=LESSONS.filter(l=>S.done[dk(l)]);const src=pool.length?pool:LESSONS.slice(0,2);return Array.from({length:10},(_,i)=>{const l=pick(src);return GEN[l.gen](l,99)})}
  const q=[];if(ls.intro)q.push({t:"mintro",kind:ls.intro,k:ls.k});const seen=new Set();
  for(let i=0,g=0;i<ls.n&&g<200;g++){const e=GEN[ls.gen](ls,i);if(seen.has(e.it.de)&&g<150)continue;seen.add(e.it.de);q.push(e);i++}return q}
-function dotsEl(ex){const d=document.createElement("div");d.className="dots";const grp=(n,y)=>`<div class="grp">${'<span class="dot'+(y?" y":"")+'"></span>'.repeat(n)}</div>`;
+function dotsEl(ex){const d=document.createElement("div");d.className="dots";const grp=(n,y)=>`<div class="grp">${('<span class="dot'+(y?" y":"")+'"></span>').repeat(n)}</div>`;
  const grpX=(n,x)=>`<div class="grp">${Array.from({length:n},(_,i)=>`<span class="dot${i>=n-x?" x":""}"></span>`).join("")}</div>`;
  if(ex.kind==="d"){d.innerHTML=grp(ex.n)+"+"+grp(ex.n,1);$("ex").append(d);return}
  if(ex.kind==="h"){d.innerHTML=grp(ex.n);$("ex").append(d);return}
@@ -451,7 +469,7 @@ const topbar=back=>`<div class="topbar">${back?`<button class="back" id="toHome"
 function wireTop(){const s=$("snd");if(s)s.onclick=()=>{S.sound=!S.sound;save();$("home").hidden?renderPath():renderHome()};const b=$("toHome");if(b)b.onclick=()=>{renderHome();show("home")}}
 function unitProgress(c,u){const prevC=C,prevU=U;setUnit(c,u);const d=LESSONS.filter(l=>S.done[dk(l)]).length,t=LESSONS.length,n=ITEMS.length;if(prevC)setUnit(prevC,prevU);return{d,t,n}}
 function renderHome(){
- $("home").innerHTML=topbar(false)+`<div class="hello"><span>Salut ${esc(ME.display)} !</span><button class="linkbtn" id="logout">Se déconnecter</button></div><h1>Révisions</h1><p class="sub">Choisis une langue et un chapitre</p>`+(ME.role==="teacher"?`<button class="btn primary dashbtn" id="toDash">Voir les statistiques des élèves</button>`:"")+
+ $("home").innerHTML=topbar(false)+`<div class="hello"><span>Salut ${esc(ME.display)} !</span><button class="linkbtn" id="logout">Se déconnecter</button></div><h1>Révisions</h1><p class="sub">${myCourses().length>1?"Choisis une langue et un chapitre":"Choisis un chapitre"}</p>`+(ME.role==="teacher"?`<button class="btn primary dashbtn" id="toDash">Voir les statistiques des élèves</button>`:"")+
  myCourses().map(c=>`<section class="course"><h2><span class="flag">${c.tag}</span>${esc(c.name)}</h2><div class="ucards">${c.units.map(u=>{const p=unitProgress(c,u);return `<button class="ucard" data-c="${c.id}" data-u="${u.id}"><div><div class="t">${esc(u.title)}</div><div class="m">${c.type==="math"?"":p.n+" mots et phrases · "}${p.t} leçons</div></div><div class="pc">${p.d}/${p.t}</div></button>`}).join("")}</div><p class="soon">Les prochains chapitres arrivent ici.</p></section>`).join("");
  $("logout").onclick=logout;if($("toDash"))$("toDash").onclick=renderDash;
  $("home").querySelectorAll(".ucard").forEach(b=>b.onclick=()=>{const c=COURSES.find(x=>x.id===b.dataset.c);setUnit(c,c.units.find(u=>u.id===b.dataset.u));renderPath();show("pathv")});
@@ -553,10 +571,23 @@ function end(ok){show("end");const secs=Math.round((Date.now()-L.t0)/1000),acc=L
  <div class="endbtns">${ok?"":`<button class="btn primary" id="retry">Réessayer</button>`}<button class="btn ${ok?"primary":"ghost"}" id="home2">Continuer</button></div></div>`;
  const ls=L.ls;if($("retry"))$("retry").onclick=()=>start(ls);$("home2").onclick=()=>{renderPath();show("pathv")};$("home2").focus()}
 const myCourses=()=>ME&&ME.role!=="teacher"&&ME.courses?COURSES.filter(c=>ME.courses.includes(c.id)):COURSES;
+/* minuteur quotidien */
+let TM=null;
+function drawTimer(){const goal=ME.dailyMin*60,left=Math.max(0,goal-S.daily.s),t=$("timer");
+ if(left>0){t.className="timer";t.innerHTML=`⏱ Temps restant aujourd'hui : <b>${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}</b>`}
+ else{t.className="timer done";t.innerHTML=`✓ Tes ${ME.dailyMin} minutes sont faites, bravo !`}}
+function startTimer(){clearInterval(TM);const t=$("timer");if(!ME||!ME.dailyMin){t.hidden=true;document.body.classList.remove("timed");return}
+ const today=day(0);if(!S.daily||S.daily.d!==today)S.daily={d:today,s:0,done:false};
+ t.hidden=false;document.body.classList.add("timed");drawTimer();
+ TM=setInterval(()=>{if(document.visibilityState!=="visible"||!ME)return;if(S.daily.d!==day(0))S.daily={d:day(0),s:0,done:false};
+  S.daily.s++;if(S.daily.s%60===0){log("time",{secs:S.daily.s,day:S.daily.d});save()}
+  if(!S.daily.done&&S.daily.s>=ME.dailyMin*60){S.daily.done=true;log("goal",{secs:S.daily.s,day:S.daily.d});save();tone(true);speak("Bravo, tu as fini tes "+ME.dailyMin+" minutes !")}
+  drawTimer()},1000)}
+function stopTimer(){clearInterval(TM);$("timer").hidden=true;document.body.classList.remove("timed")}
 /* connexion */
-function logout(){flush();if(ME&&S){clearTimeout(saveT);api({action:"save",progress:S}).catch(()=>{})}try{localStorage.removeItem("revision-me")}catch(e){}ME=null;$("lp").value="";show("login")}
-async function doLogin(name,pw){const r=await api({action:"login",name,pw});ME={name,pw,user:r.user,role:r.role,display:r.display,courses:r.courses};
- try{localStorage.setItem("revision-me",JSON.stringify({name,pw}))}catch(e){}loadProgress(r.progress);log("visit",{w:innerWidth});renderHome();show("home")}
+function logout(){stopTimer();flush();if(ME&&S){clearTimeout(saveT);api({action:"save",progress:S}).catch(()=>{})}try{localStorage.removeItem("revision-me")}catch(e){}ME=null;$("lp").value="";show("login")}
+async function doLogin(name,pw){const r=await api({action:"login",name,pw});ME={name,pw,user:r.user,role:r.role,display:r.display,courses:r.courses,dailyMin:r.dailyMin||0};
+ try{localStorage.setItem("revision-me",JSON.stringify({name,pw}))}catch(e){}loadProgress(r.progress);log("visit",{w:innerWidth});startTimer();renderHome();show("home")}
 $("lf").addEventListener("submit",async e=>{e.preventDefault();const n=$("ln").value.trim(),p=$("lp").value.trim();$("lerr").hidden=true;
  if(!n||!p){$("lerr").textContent="Écris ton prénom et ton mot de passe.";$("lerr").hidden=false;return}
  $("lbtn").disabled=true;$("lbtn").textContent="Connexion…";
@@ -590,7 +621,7 @@ async function renderDash(){show("dash");$("dash").innerHTML=`<div class="topbar
   return[fmtD(w),new Set(es.map(e=>dayKey(e.ts))).size,es.filter(e=>e.type==="visit").length,st.length,es.filter(e=>e.type==="finish").length,st.filter(s=>!en.has(s.rid)).length,a.length,pct(a.filter(x=>x.ok).length,a.length),mins(es.filter(e=>["finish","fail","quit"].includes(e.type)).reduce((s,e)=>s+(e.secs||0),0))]});
  // jours
  const dmap=new Map();ev.forEach(e=>{const d=dayKey(e.ts);if(!dmap.has(d))dmap.set(d,[]);dmap.get(d).push(e)});
- const drows=[...dmap.entries()].sort((a,b)=>b[0]<a[0]?-1:1).slice(0,21).map(([d,es])=>{const a=es.filter(e=>e.type==="answer");return[fmtD(es[0].ts),es.filter(e=>e.type==="visit").length,es.filter(e=>e.type==="start").length,es.filter(e=>e.type==="finish").length,a.length,pct(a.filter(x=>x.ok).length,a.length)]});
+ const drows=[...dmap.entries()].sort((a,b)=>b[0]<a[0]?-1:1).slice(0,21).map(([d,es])=>{const a=es.filter(e=>e.type==="answer");const tm=Math.max(0,...es.filter(e=>e.type==="time"||e.type==="goal").map(e=>e.secs||0));return[fmtD(es[0].ts),es.filter(e=>e.type==="visit").length,es.filter(e=>e.type==="start").length,es.filter(e=>e.type==="finish").length,a.length,pct(a.filter(x=>x.ok).length,a.length),tm?Math.floor(tm/60)+" min"+(es.some(e=>e.type==="goal")?' <span class="pill g">objectif</span>':""):"–"]});
  // leçons
  const lmap=new Map();starts.forEach(s=>{const k=s.unit+"|"+s.lesson;if(!lmap.has(k))lmap.set(k,{unit:s.unit,label:s.label,mode:s.mode,st:0,fin:0,fail:0,ab:0,acc:[]});const o=lmap.get(k);o.st++;if(!ended.has(s.rid))o.ab++});
  [...fins,...fails].forEach(e=>{const o=lmap.get(e.unit+"|"+e.lesson);if(!o)return;if(e.type==="finish"){o.fin++;o.acc.push(e.acc)}else o.fail++});
@@ -604,16 +635,16 @@ async function renderDash(){show("dash");$("dash").innerHTML=`<div class="topbar
  const EX={"mc-fd":"QCM français → langue","mc-df":"QCM langue → français","type":"Écrire le mot","mcnum":"Calcul : choisir la réponse","mnum":"Calcul : écrire la réponse","mcol":"Calcul en colonnes","mprob":"Problème : calculer","mpop":"Problème : choisir l'opération"};
  const avgT=a=>{const t=a.filter(x=>x.ok&&x.ms).map(x=>x.ms);return t.length?(t.reduce((p,q)=>p+q,0)/t.length/1000).toFixed(1).replace(".",",")+" s":"–"};const xrows=Object.keys(EX).map(k=>{const a=ans.filter(x=>x.ex===k);return[EX[k],a.length,pct(a.filter(x=>x.ok).length,a.length),avgT(a)]}).filter(r=>r[1]).concat(matches.length?[["Paires (erreurs par exercice)",matches.length,matches.length?(matches.reduce((s,m)=>s+m.errors,0)/matches.length).toFixed(1)+" erreur(s)":"–","–"]]:[]);
  // activité récente
- const LBL={visit:"Ouvre le site",start:"Commence",finish:"Termine",fail:"Échoue (plus de cœurs)",quit:"Abandonne"};
- const recent=ev.filter(e=>e.type!=="answer"&&e.type!=="match").slice(-40).reverse().map(e=>{const st=starts.find(s=>s.rid===e.rid);const lab=e.label||(st&&st.label)||"";
+ const LBL={goal:"Finit le minuteur",visit:"Ouvre le site",start:"Commence",finish:"Termine",fail:"Échoue (plus de cœurs)",quit:"Abandonne"};
+ const recent=ev.filter(e=>!["answer","match","time"].includes(e.type)).slice(-40).reverse().map(e=>{const st=starts.find(s=>s.rid===e.rid);const lab=e.label||(st&&st.label)||"";
   return[fmtT(e.ts),`<span class="pill ${e.type==="finish"?"g":e.type==="fail"||e.type==="quit"?"b":"m"}">${LBL[e.type]||e.type}</span>`,e.unit?esc(unitName(e.unit)+" · "+lab):"",e.type==="finish"||e.type==="fail"?e.acc+" % · "+mins(e.secs||0):e.type==="quit"?`à la question ${e.at+1}/${e.of}`:""]});
  DSTU=r.studentId;$("dash").querySelector(".sub").textContent=`Élève : ${r.student} · dernière activité : ${last?fmtT(last):"jamais"}`;
  $("dash").querySelector(".sub").insertAdjacentHTML("afterend",`<div class="stu">${(r.students||[]).map(x=>`<button data-s="${x.id}" aria-pressed="${x.id===r.studentId}">${esc(x.display)}</button>`).join("")}</div>`);
  $("dash").querySelectorAll(".stu button").forEach(b=>b.onclick=()=>{DSTU=b.dataset.s;renderDash()});
  $("dash").insertAdjacentHTML("beforeend",`
- <div class="kpis">${kpi(daysW.size+" / 7","jours actifs cette semaine")}${kpi(visits.length,"fois sur le site")}${kpi(days.size,"jours actifs au total")}${kpi(starts.length,"leçons commencées")}${kpi(fins.length,"leçons terminées")}${kpi(aband.length,"commencées sans finir")}${kpi(fails.length,"échouées (plus de cœurs)")}${kpi(ans.length,"réponses données")}${kpi(pct(ok,ans.length),"réponses justes")}${kpi(pct(firstOk,first.length),"justes du premier coup")}${kpi(ans.filter(a=>a.skip).length,"« Je ne sais pas »")}${kpi(mins(secs),"temps en leçon")}${kpi(r.progress?r.progress.xp+" XP":"0 XP","XP total")}${kpi(r.progress&&r.progress.streak?r.progress.streak+" j":"–","série de jours")}</div>
+ <div class="kpis">${by("goal").length||by("time").length?kpi(new Set(by("goal").map(e=>e.day)).size+" / "+new Set(by("time").map(e=>e.day)).size,"jours avec le minuteur fini (sur jours commencés)"):""}${kpi(daysW.size+" / 7","jours actifs cette semaine")}${kpi(visits.length,"fois sur le site")}${kpi(days.size,"jours actifs au total")}${kpi(starts.length,"leçons commencées")}${kpi(fins.length,"leçons terminées")}${kpi(aband.length,"commencées sans finir")}${kpi(fails.length,"échouées (plus de cœurs)")}${kpi(ans.length,"réponses données")}${kpi(pct(ok,ans.length),"réponses justes")}${kpi(pct(firstOk,first.length),"justes du premier coup")}${kpi(ans.filter(a=>a.skip).length,"« Je ne sais pas »")}${kpi(mins(secs),"temps en leçon")}${kpi(r.progress?r.progress.xp+" XP":"0 XP","XP total")}${kpi(r.progress&&r.progress.streak?r.progress.streak+" j":"–","série de jours")}</div>
  <section class="dsec"><h2>Par semaine</h2><p class="note">Semaine qui commence le lundi indiqué.</p>${tbl([["Semaine"],["Jours","n"],["Visites","n"],["Commencées","n"],["Terminées","n"],["Abandonnées","n"],["Réponses","n"],["Justes","n"],["Temps","n"]],wrows)}</section>
- <section class="dsec"><h2>Par jour</h2><p class="note">Les 21 derniers jours avec de l'activité.</p>${tbl([["Jour"],["Visites","n"],["Commencées","n"],["Terminées","n"],["Réponses","n"],["Justes","n"]],drows)}</section>
+ <section class="dsec"><h2>Par jour</h2><p class="note">Les 21 derniers jours avec de l'activité.</p>${tbl([["Jour"],["Visites","n"],["Commencées","n"],["Terminées","n"],["Réponses","n"],["Justes","n"],["Minuteur","n"]],drows)}</section>
  <section class="dsec"><h2>Par leçon</h2>${tbl([["Chapitre"],["Leçon"],["Commencée","n"],["Terminée","n"],["Échouée","n"],["Abandonnée","n"],["Meilleure","n"],["Moyenne","n"]],lrows)}</section>
  <section class="dsec"><h2>Les plus difficiles</h2><p class="note">Mots ou calculs classés par taux d'erreur. ${easy} vu(s) au moins 2 fois sans aucune erreur.</p>${tbl([["Mot / calcul"],["Réponse"],["Vu","n"],["Erreurs","n"],["Je ne sais pas","n"],["Taux d'erreur","n"]],hard)}</section>
  <section class="dsec"><h2>Par type d'exercice</h2>${tbl([["Exercice"],["Réponses","n"],["Justes","n"],["Temps moyen (juste)","n"]],xrows)}</section>
